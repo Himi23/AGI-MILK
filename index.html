@@ -94,14 +94,21 @@
   <figure><img class="zoom" src="assets/images/blok-diagram.webp" alt="Blok diagram sistem AGI-MILK" data-cap="Blok diagram sistem AGI-MILK"><figcaption>Blok diagram sistem. HMI dan SCADA terhubung ke PLC lewat router.</figcaption></figure>
 
   <h3 style="margin-top:34px">Perangkat utama pada panel</h3>
-  <div class="grid g4">
-    <div class="panel device"><img src="assets/images/foto-plc.webp" alt="PLC S7-1500" loading="lazy"><div><h3>PLC S7-1500</h3><p>CPU 1513-1 PN; bekerja berulang: baca input, jalankan program, atur output. Memberi 24 VDC ke beban.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-inverter.webp" alt="Inverter ATV12" loading="lazy"><div><h3>Inverter Altivar ATV12</h3><p>1,5 kW, 1 fasa 200–240 V. Mengatur frekuensi motor dari referensi 4–20 mA.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor 3 fasa</h3><p>Penggerak pengaduk. Kecepatan sinkron n = 120·f/p.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W</h3><p>Layar sentuh 10,1 inci, Ethernet. Setting dan monitoring lokal.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link Router</h3><p>Switch Ethernet dan Wi-Fi yang menghubungkan PLC, HMI, dan komputer SCADA.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-pt100.webp" alt="PT-100 dan heater" loading="lazy"><div><h3>PT-100 dan heater</h3><p>RTD platina 100 Ω pada 0 °C; heater 220 VAC disaklar relay K1.</p></div></div>
-    <div class="panel device"><img src="assets/images/foto-lampu.webp" alt="Lampu dan tombol" loading="lazy"><div><h3>Lampu dan tombol</h3><p>Lampu hijau/kuning/merah, tombol Start, Stop, dan emergency stop.</p></div></div>
+  <p class="note" style="margin-bottom:14px">Klik kartu perangkat untuk melihat datasheet ringkasnya: tipe, spesifikasi penting, peran pada AGI-MILK, dan tautan ke datasheet resmi.</p>
+  <div class="grid g4" id="devgrid">
+    <button class="panel device" data-ds="cpu"><img src="assets/images/foto-plc.webp" alt="PLC S7-1500" loading="lazy"><div><h3>PLC S7-1500 CPU 1513-1 PN</h3><p>6ES7513-1AL02-0AB0. Pengendali utama; memberi 24 VDC ke beban.</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device mod" data-ds="di"><div class="modhead">6ES7 521-1BH00-0AB0</div><div><h3>Modul DI 16×24VDC HF</h3><p>Masukan digital: emergency stop, Start, Stop, sensor tutup (%I0.0–0.3).</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device mod" data-ds="dq"><div class="modhead">6ES7 522-1BH01-0AB0</div><div><h3>Modul DQ 16×24VDC/0,5A HF</h3><p>Keluaran digital: lampu, relay K1, LI1 inverter (%Q0.0–0.4).</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device mod" data-ds="ai"><div class="modhead">6ES7 531-7KF00-0AB0</div><div><h3>Modul AI 8×U/I/RTD/TC ST</h3><p>Masukan analog: PT-100 pada %IW2.</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device mod" data-ds="aq"><div class="modhead">6ES7 532-5HD00-0AB0</div><div><h3>Modul AQ 4×U/I ST</h3><p>Keluaran analog arus 4–20 mA ke AI1 inverter (%QW2).</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device" data-ds="atv"><img src="assets/images/foto-inverter.webp" alt="Inverter ATV12" loading="lazy"><div><h3>Inverter Altivar ATV12HU15M2</h3><p>1,5 kW, 1 fasa 200–240 V. Mengatur frekuensi motor.</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device" data-ds="motor"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor induksi 3 fasa</h3><p>Penggerak pengaduk. n = 120·f/p.</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device" data-ds="hmi"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W-TW01B</h3><p>Layar sentuh 10,1 inci, Ethernet.</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device" data-ds="router"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link TL-WR840N</h3><p>Router Wi-Fi N300 dengan 4 port LAN.</p><span class="more">Lihat datasheet →</span></div></button>
+    <button class="panel device" data-ds="pt100"><img src="assets/images/foto-pt100.webp" alt="PT-100 dan heater" loading="lazy"><div><h3>Sensor suhu PT-100</h3><p>RTD platina 100 Ω pada 0 °C.</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device mod" data-ds="photo"><div class="modhead">BJM DDT-P</div><div><h3>Sensor photoelectric</h3><p>Diffuse reflective PNP; mendeteksi tutup wadah (%I0.3).</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device mod" data-ds="heater"><div class="modhead">220 VAC · K1</div><div><h3>Heater dan relay K1</h3><p>Pemanas 220 VAC disaklar relay 24 VDC.</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device" data-ds="panel"><img src="assets/images/foto-lampu.webp" alt="Lampu dan tombol" loading="lazy"><div><h3>Lampu dan tombol</h3><p>Hijau/kuning/merah, Start, Stop, emergency stop.</p><span class="more">Lihat data →</span></div></button>
     <div class="panel dark"><span class="num">JARINGAN</span><p>Subnet 192.168.0.x: PLC .1, router .3, komputer SCADA .4, HMI .6. PLC dan HMI lewat kabel, SCADA lewat Wi-Fi.</p></div>
   </div>
   <figure style="margin-top:24px;max-width:760px"><img class="zoom" src="assets/images/jaringan.webp" alt="Diagram jaringan" data-cap="Diagram jaringan PLC, HMI, router, dan SCADA" loading="lazy"><figcaption>Diagram jaringan komunikasi.</figcaption></figure>
@@ -259,6 +266,7 @@
 
 <footer><div class="wrap"><div>AGI-MILK · Agitator Susu Otomatis · PENS 2026</div><div><a href="#home">Kembali ke atas ↑</a></div></div></footer>
 
+<div id="ds" role="dialog" aria-modal="true" aria-labelledby="ds-title"><div class="dsbox"><button class="dsclose" id="ds-close" aria-label="Tutup datasheet">✕</button><div id="ds-body"></div></div></div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Gambar diperbesar"><img alt=""><p></p></div>
 <div id="pctl"><button id="pprev" aria-label="Bagian sebelumnya">←</button><span id="pcount">1 / 1</span><button id="pnext" aria-label="Bagian berikutnya">→</button><button id="pexit">Keluar presentasi</button></div>
 </body>

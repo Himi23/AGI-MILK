@@ -166,3 +166,29 @@ body.present #pctl{display:flex}
  #present{display:none}
 }
 @media(max-width:560px){.grid,.grid.g4,.steps,.team,.grid.g2{grid-template-columns:1fr}.wrap{padding:52px 18px}}
+
+/* kartu perangkat sebagai tombol + modal datasheet */
+button.device{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;transition:box-shadow .15s,transform .15s;display:block}
+button.device:hover{box-shadow:0 8px 24px #0c2a4d24;transform:translateY(-2px);border-color:var(--sky)}
+.device .more{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--sky)}
+.device.mod{display:flex;flex-direction:column}
+.modhead{background:linear-gradient(135deg,var(--navy),var(--blue));color:var(--gold);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:14.5px;letter-spacing:.3px;padding:34px 16px;border-bottom:1px solid var(--line);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center}
+.device.mod>div:last-child{padding:14px 16px}
+#ds{position:fixed;inset:0;background:#06142acc;z-index:55;display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
+#ds.open{display:flex}
+.dsbox{background:#fff;border-radius:14px;max-width:860px;width:100%;position:relative;box-shadow:0 20px 60px #0008}
+.dsclose{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:#fff;border-radius:50%;width:34px;height:34px;font-size:15px}
+.dshead{background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:26px 56px 22px 28px}
+.dshead .pn{display:inline-block;font-family:Consolas,'Courier New',monospace;background:#ffffff1c;color:var(--gold);padding:3px 10px;border-radius:6px;font-size:13.5px;margin-bottom:8px}
+.dshead h3{font-size:24px;margin:0 0 4px}
+.dshead p{margin:0;color:#cfdeeb;font-size:14.5px}
+.dsbody{padding:22px 28px 26px}
+.dsbody h4{margin:20px 0 6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sky)}
+.dsbody h4:first-child{margin-top:0}
+.spec{width:100%;border-collapse:collapse;font-size:14px}
+.spec td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.spec td:first-child{width:38%;color:var(--muted);font-weight:650}
+.spec .todo{background:#fff6cf;color:#6d5600;font-weight:700}
+.role{background:var(--paper);border-radius:10px;padding:12px 16px;font-size:14.5px;border-left:4px solid var(--gold)}
+.dslinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.dsfoot{font-size:12.5px;color:var(--muted);margin-top:14px}

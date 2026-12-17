@@ -103,6 +103,101 @@
   runb.addEventListener('click', () => { runOn = !runOn; invUpdate(); });
   invUpdate();
 
+  /* ---------- datasheet perangkat ---------- */
+  const T = (k, v, todo) => [k, v, !!todo];
+  const MALL = a => 'https://mall.industry.siemens.com/mall/en/WW/Catalog/Product/' + a;
+  const DS = {
+    cpu: { name: 'PLC SIMATIC S7-1500 CPU 1513-1 PN', pn: '6ES7513-1AL02-0AB0', sub: 'Pengendali utama sistem',
+      role: 'Menjalankan program ladder OB1 (10 network), menyediakan data DB1 untuk HMI dan SCADA, dan memberi 24 VDC (L+/M) ke beban lewat catu dayanya.',
+      g: [['Umum', [T('Memori kerja', '300 KB program, 1,5 MB data'), T('Waktu eksekusi instruksi bit', '40 ns'), T('Bahasa / perangkat lunak', 'LAD, FBD, STL, SCL / TIA Portal'), T('Catu daya', '24 VDC')]],
+        ['Komunikasi', [T('Antarmuka', '1 × PROFINET IRT, switch 2 port (RJ45), dipakai sebagai X1'), T('Protokol yang dipakai proyek', 'S7 communication (ISO-on-TCP, port 102) untuk HMI dan SCADA'), T('Alamat IP proyek', '192.168.0.1 / 255.255.255.0')]]],
+      l: [['Siemens Industry Mall', MALL('6ES7513-1AL02-0AB0')]] },
+    di: { name: 'Modul masukan digital DI 16×24VDC HF', pn: '6ES7 521-1BH00-0AB0', sub: 'SIMATIC S7-1500, 16 kanal dalam 1 grup',
+      role: 'Membaca emergency stop (%I0.0), Stop (%I0.1), Start (%I0.2), dan photoelectric tutup (%I0.3). Input delay diatur 3,2 ms agar pantulan kontak tombol tersaring.',
+      g: [['Masukan', [T('Jumlah masukan', '16 digital, 1 grup (2 dapat dipakai sebagai counter)'), T('Tegangan nominal', '24 VDC'), T('Sinyal "0" / sinyal "1"', '−30…+5 V / +11…+30 V'), T('Arus masukan sinyal "1"', 'tipikal 2,5 mA'), T('Input delay (diatur)', '0,05 / 0,1 / 0,4 / 1,6 / 3,2 / 12,8 / 20 ms'), T('Kurva masukan', 'tipe 3 (IEC 61131)'), T('Sensor 2 kawat', 'dapat; arus diam maks. 1,5 mA')]],
+        ['Catu dan daya', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V), proteksi polaritas terbalik'), T('Arus dari L+', 'maks. 20 mA'), T('Daya dari bus belakang', '1,1 W'), T('Rugi daya', 'tipikal 2,6 W')]],
+        ['Diagnosa dan kabel', [T('Diagnosa', 'pemantauan catu, putus kabel (I < 350 µA); alarm diagnosa dan proses'), T('Panjang kabel', 'berpelindung maks. 1000 m; tanpa pelindung maks. 600 m')]],
+        ['Fisik', [T('Dimensi (L × T × D)', '35 × 147 × 129 mm'), T('Berat', 'sekitar 240 g'), T('Suhu kerja', 'maks. 60 °C (datar), 40 °C (tegak)'), T('Status HW / firmware', 'FS04 atau lebih baru / V2.2.0')]]],
+      l: [['Siemens Industry Mall', MALL('6ES7521-1BH00-0AB0')]] },
+    dq: { name: 'Modul keluaran digital DQ 16×24VDC/0,5A HF', pn: '6ES7 522-1BH01-0AB0', sub: 'SIMATIC S7-1500, 16 kanal dalam 2 grup @ 8',
+      role: 'Menggerakkan lampu hijau/kuning/merah (%Q0.0–0.2), kumparan relay K1 untuk heater (%Q0.3), dan LI1 inverter (%Q0.4). Beban kumparan K1 dan lampu harus di bawah 0,5 A per kanal.',
+      g: [['Keluaran', [T('Jumlah keluaran', '16 transistor, P-switching (sourcing), 2 grup @ 8'), T('Tegangan keluaran', '24 VDC; sinyal "1" minimal L+ (−0,8 V)'), T('Arus per kanal', 'nominal dan maks. 0,5 A'), T('Arus per grup / per modul', 'maks. 4 A / maks. 8 A'), T('Beban lampu', 'maks. 5 W'), T('Rentang resistansi beban', '48 Ω – 12 kΩ'), T('Arus sisa sinyal "0"', 'maks. 0,5 mA'), T('Tunda keluaran (ohmik)', '"0"→"1" maks. 100 µs; "1"→"0" maks. 500 µs'), T('Frekuensi switching', 'ohmik 100 Hz; induktif 0,5 Hz; lampu 10 Hz')]],
+        ['Proteksi dan diagnosa', [T('Proteksi hubung singkat', 'ya, elektronik (ambang tipikal 1 A)'), T('Diagnosa', 'putus kabel, hubung singkat, pemantauan catu, kesalahan kolektif'), T('Nilai pengganti', 'dapat diatur (saat CPU STOP keluaran diatur Turn off)'), T('Panjang kabel', 'berpelindung maks. 1000 m; tanpa pelindung maks. 600 m')]],
+        ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V), proteksi polaritas terbalik'), T('Arus dari L+ (elektronik)', 'maks. 30 mA'), T('Daya dari bus belakang / rugi daya', '1,1 W / tipikal 2 W'), T('Dimensi (L × T × D)', '35 × 147 × 129 mm'), T('Status HW / firmware', 'FS02 atau lebih baru / V1.1.0')]]],
+      l: [['Siemens Industry Mall', MALL('6ES7522-1BH01-0AB0')]] },
+    ai: { name: 'Modul masukan analog AI 8×U/I/RTD/TC ST', pn: '6ES7 531-7KF00-0AB0', sub: 'SIMATIC S7-1500, 16 bit, akurasi 0,3 %, 8 kanal (4 kanal untuk RTD)',
+      role: 'Membaca sensor suhu PT-100 pada kanal 0 dan menyajikannya sebagai %IW2 (Pt100_Raw) dalam satuan 0,1 °C. Hanya 4 dari 8 kanal yang dapat mengukur RTD.',
+      g: [['Umum', [T('Jumlah kanal', '8; saat pengukuran resistansi/RTD hanya 4 kanal'), T('Resolusi', 'maks. 16 bit termasuk tanda'), T('Kesalahan penggunaan (seluruh suhu)', '±0,3 % untuk tegangan, arus, dan resistansi'), T('Satuan suhu', '°C / °F / K')]],
+        ['Pengukuran RTD', [T('Pt100', 'didukung, tipe Standard dan Climate'), T('Arus ukur Pt100', '1,25 mA'), T('Kesalahan RTD', 'Pt Standard ±1,5 K; Pt Climate ±0,5 K'), T('Sambungan RTD', '3 kawat dan 4 kawat (kompensasi tahanan kabel); 2 kawat hanya untuk PTC'), T('Pemantauan putus kabel', 'ya (waktu konversi tambahan 9 ms)'), T('Penghalusan', 'none / weak / medium / strong')]],
+        ['Rentang lain', [T('Tegangan', '±10 V, ±5 V, ±2,5 V, ±1 V, 1–5 V, ±250/±50/±500/±80 mV'), T('Arus', '0–20 mA, ±20 mA, 4–20 mA (beban 25 Ω)'), T('Termokopel', 'tipe B, E, J, K, N, R, S, T'), T('Waktu integrasi / konversi', '2,5 / 16,67 / 20 / 100 ms → 9 / 23 / 27 / 107 ms')]],
+        ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V)'), T('Arus dari L+ / daya bus / rugi daya', 'maks. 240 mA / 0,7 W / tipikal 2,7 W'), T('Panjang kabel', 'berpelindung: 800 m (U/I), 200 m (RTD), 50 m (TC)'), T('Status HW / firmware', 'FS04 / V2.0.0')]]],
+      l: [['Siemens Industry Mall', MALL('6ES7531-7KF00-0AB0')]] },
+    aq: { name: 'Modul keluaran analog AQ 4×U/I ST', pn: '6ES7 532-5HD00-0AB0', sub: 'SIMATIC S7-1500, 16 bit, akurasi 0,3 %, 4 kanal dalam 1 grup',
+      role: 'Mengeluarkan arus 4–20 mA dari %QW2 (Altivar_Speed, 0–27648) ke AI1 inverter. Pakai terminal arus (QI0), beban masukan inverter jauh di bawah batas 750 Ω.',
+      g: [['Keluaran', [T('Jumlah keluaran', '4 analog'), T('Rentang tegangan', '0–10 V, 1–5 V, ±10 V'), T('Rentang arus', '0–20 mA, ±20 mA, 4–20 mA'), T('Beban pada keluaran arus', 'maks. 750 Ω; induktif maks. 10 mH'), T('Tegangan terbuka (keluaran arus)', 'maks. 22 V'), T('Resolusi', 'maks. 16 bit termasuk tanda')]],
+        ['Waktu dan akurasi', [T('Waktu konversi', '0,5 ms per kanal; siklus semua kanal min. 3,2 ms'), T('Waktu tunak (beban ohmik)', '1,5 ms'), T('Kesalahan penggunaan', '±0,3 % (seluruh suhu); ±0,2 % pada 25 °C'), T('Kesalahan linearitas', '±0,15 %')]],
+        ['Diagnosa', [T('Diagnosa', 'putus kabel (hanya keluaran arus), hubung singkat (hanya tegangan), overflow/underflow, pemantauan catu'), T('Nilai pengganti', 'dapat diatur; pada proyek: saat CPU STOP keluar 4 mA (nilai 0)'), T('Panjang kabel', 'berpelindung maks. 800 m (arus), 200 m (tegangan)')]],
+        ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V)'), T('Arus dari L+ / daya bus / rugi daya', 'maks. 190 mA / 0,6 W / tipikal 4 W'), T('Dimensi (L × T × D) / berat', '35 × 147 × 129 mm / sekitar 310 g'), T('Status HW / firmware', 'FS04 / V2.2.0')]]],
+      l: [['Siemens Industry Mall', MALL('6ES7532-5HD00-0AB0')]] },
+    atv: { name: 'Inverter Schneider Altivar 12', pn: 'ATV12HU15M2', sub: 'Variable speed drive 1,5 kW (2 HP), masukan 1 fasa 200–240 V',
+      role: 'Mengatur frekuensi dan kecepatan motor pengaduk. LI1 menerima perintah RUN dari %Q0.4; AI1 (mode arus 4–20 mA) menerima referensi dari %QW2; COM ke M0.',
+      g: [['Daya', [T('Daya motor nominal', '1,5 kW (2 HP)'), T('Tegangan masukan', '200–240 V AC, 1 fasa, 50/60 Hz'), T('Arus masukan', '± 14,9 A (240 V) sampai 17,8 A (200 V)'), T('Tegangan keluaran', '3 fasa (U–V–W), maks. sebesar tegangan masukan'), T('Arus keluaran nominal', '7,5 A'), T('Rentang frekuensi keluaran', '0,5–400 Hz')]],
+        ['Kontrol', [T('Masukan logika', '4 buah (LI1–LI4), logika source/sink dengan saklar'), T('Masukan analog', '1 buah (AI1): tegangan 0–10 V atau arus 0–20 mA / 4–20 mA (diatur AI1t)'), T('Keluaran relay', '1 buah (R1A/R1B/R1C), tidak dipakai'), T('Komunikasi', 'Modbus (tidak dipakai; kendali lewat terminal)'), T('Antarmuka', 'display 7 segmen, tombol navigasi, potensiometer')]],
+        ['Proteksi dan fisik', [T('Proteksi bawaan', 'termal motor, arus lebih, tegangan lebih/kurang, hubung singkat keluaran'), T('Kelas proteksi', 'IP20, versi dengan heat sink')]]],
+      l: [['Datasheet ATV12HU15M2 (Mouser)', 'https://www.mouser.com/datasheet/2/357/Altivar_12_ATV12HU15M2-1782510.pdf'], ['FAQ AI1 mode 4–20 mA (Schneider)', 'https://www.se.com/id/en/faqs/FA228115/']] },
+    motor: { name: 'Motor induksi 3 fasa (pengaduk)', pn: 'Rotor sangkar · 50 Hz', sub: 'Penggerak poros pengaduk',
+      role: 'Berputar dengan frekuensi dari inverter. Kecepatan sinkron n = 120·f/p; motor 4 kutub pada 50 Hz = 1500 rpm (dipakai SCADA sebagai 100 %). Data label motor dipakai untuk parameter drC- inverter, terutama daya (nPr).',
+      g: [['Data label (nameplate)', [T('Daya nominal', 'belum diisi: salin dari label motor (kW)', 1), T('Tegangan / hubungan belitan', 'belum diisi (mis. 220 V Δ / 380 V Y)', 1), T('Arus nominal', 'belum diisi (A)', 1), T('Kecepatan nominal / jumlah kutub', 'belum diisi (rpm / kutub)', 1), T('Faktor daya (cos φ)', 'belum diisi', 1), T('Frekuensi', '50 Hz')]]],
+      l: [] },
+    hmi: { name: 'HMI Omron NB10W-TW01B', pn: 'NB10W-TW01B', sub: 'Panel sentuh seri NB, 10,1 inci',
+      role: 'Layar operator lokal: mengatur target suhu, kecepatan, dan lama proses, serta memantau status. Dirancang di NB-Designer dan membaca/menulis alamat DB1 di PLC lewat Ethernet.',
+      g: [['Spesifikasi', [T('Layar', 'TFT LCD berwarna 10,1 inci, layar sentuh (800 × 480 piksel)'), T('Catu daya', '24 VDC (rentang 20,4–27,6 VDC)'), T('Komunikasi', '1 port Ethernet, 1 port serial (RS-232C, D-sub 9 pin), USB host'), T('Perangkat lunak', 'NB-Designer versi 1.20 atau lebih baru'), T('Alamat IP proyek', '192.168.0.6 / 255.255.255.0, gateway 192.168.0.3')]]],
+      l: [['Datasheet seri NB (Omron)', 'https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf']] },
+    router: { name: 'TP-Link TL-WR840N (N300 Wireless Router)', pn: 'TL-WR840N', sub: 'Router Wi-Fi 300 Mbps; spesifikasi mengacu datasheet v6.20',
+      role: 'Berfungsi sebagai switch Ethernet dan access point Wi-Fi: PLC dan HMI lewat kabel LAN, komputer SCADA lewat Wi-Fi. IP LAN proyek 192.168.0.3, DHCP dimatikan.',
+      g: [['Perangkat keras', [T('Port Ethernet', '4 × LAN 10/100 Mbps + 1 × WAN 10/100 Mbps'), T('Antena', '2 antena omni tetap (5 dBi)'), T('Tombol', 'WPS/Reset'), T('Catu daya', 'adaptor eksternal 9 VDC / 0,6 A'), T('Dimensi (L × D × T)', '182 × 128 × 35 mm')]],
+        ['Nirkabel', [T('Standar', 'IEEE 802.11b/g/n'), T('Frekuensi', '2,412–2,472 GHz'), T('Kecepatan sinyal', '11n hingga 300 Mbps; 11g 54 Mbps; 11b 11 Mbps'), T('Keamanan', 'WEP, WPA/WPA2, WPA-PSK/WPA2-PSK')]],
+        ['Perangkat lunak dan lingkungan', [T('Mode kerja', 'Wireless Router, Range Extender, Access Point, WISP'), T('DHCP', 'server, daftar klien, address reservation'), T('Suhu kerja / kelembapan', '0–40 °C / 10–90 % tanpa kondensasi')]]],
+      note: 'Spesifikasi dapat berbeda antarversi perangkat keras (v1–v6); cocokkan dengan label router.',
+      l: [['Datasheet TL-WR840N v6.20 (TP-Link)', 'https://static.tp-link.com/2018/201809/20180926/TL-WR840N%206.20%20Datasheet.pdf']] },
+    pt100: { name: 'Sensor suhu PT-100', pn: 'RTD platina 100 Ω', sub: 'Probe di dalam wadah susu',
+      role: 'Mengukur suhu susu. Terhubung ke terminal M0+ dan M0− kanal 0 modul AI RTD; hasil %IW2 dalam 0,1 °C (720 = 72,0 °C).',
+      g: [['Karakteristik', [T('Resistansi pada 0 °C (R0)', '100 Ω'), T('Koefisien (α)', '0,00385 /°C'), T('Pendekatan', 'R ≈ R0 (1 + α·T)'), T('30 °C (batas bawah setting)', '111,7 Ω'), T('63 °C (target LTLT)', '124,4 Ω'), T('72 °C', '127,8 Ω'), T('95 °C (batas atas setting)', '136,6 Ω')]],
+        ['Sambungan ke modul', [T('Jumlah kabel probe', 'cek pada probe: modul AI RTD ini memerlukan sambungan 3 atau 4 kawat untuk Pt100', 1)]]],
+      l: [] },
+    photo: { name: 'Sensor photoelectric BJM DDT-P', pn: 'BJM DDT-P (Autonics BJ Series)', sub: 'Diffuse reflective, keluaran PNP',
+      role: 'Menghadap tutup wadah: bila tutup terpasang, cahaya terpantul dan keluaran BK mengirim +24 V ke %I0.3 (Sensor_tutup), sehingga interlock aman.',
+      g: [['Spesifikasi', [T('Metode deteksi', 'Diffuse reflective (DDT)'), T('Jenis keluaran', 'PNP (sourcing): +24 V saat objek terdeteksi'), T('Tegangan kerja', '12–24 VDC'), T('Warna kabel', 'BN (+24 V), BU (0 V), BK (sinyal ke %I0.3)'), T('Jarak deteksi', 'belum diisi: lihat label tipe sensor (mm)', 1)]]],
+      l: [['Katalog BJ Series (Autonics)', 'https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/Catalogue_Sheet_-_BJ_Series.pdf']] },
+    heater: { name: 'Heater 220 VAC dan relay K1', pn: 'Pemanas · Relay 24 VDC', sub: 'Rangkaian pemanas susu',
+      role: 'Kumparan K1 digerakkan %Q0.3 (24 VDC); kontak NO K1 menyambung fasa L ke heater. Keluaran PLC berarus kecil tidak boleh langsung ke heater. Beban kumparan harus di bawah 0,5 A per kanal DQ.',
+      g: [['Data', [T('Heater', '220 VAC; daya belum diisi: lihat label (W); arus I = P / V', 1), T('Relay K1: kumparan', '24 VDC'), T('Relay K1: kontak', 'NO untuk beban 220 VAC; rating kontak belum diisi (A)', 1)]]],
+      l: [] },
+    panel: { name: 'Lampu indikator dan tombol panel', pn: '22 mm · 24 VDC', sub: 'Antarmuka operator di panel',
+      role: 'Emergency stop (NC) ke %I0.0, Stop (NO) ke %I0.1, Start (NO) ke %I0.2; lampu hijau/kuning/merah ke %Q0.0–%Q0.2.',
+      g: [['Data', [T('Emergency stop', 'push button jamur 22 mm, kontak NC, mengunci (latching)'), T('Tombol Start / Stop', 'push button 22 mm, kontak NO'), T('Lampu indikator', '3 buah 24 VDC: hijau, kuning, merah'), T('Catu', '24 VDC dari PLC (L+/M)')]]],
+      l: [] }
+  };
+  const ds = $('#ds'), dsb = $('#ds-body');
+  let dsFocus = null;
+  function openDS(id) {
+    const d = DS[id]; if (!d) return;
+    dsFocus = document.activeElement;
+    let html = '<div class="dshead"><span class="pn">' + d.pn + '</span><h3 id="ds-title">' + d.name + '</h3><p>' + d.sub + '</p></div><div class="dsbody">';
+    html += '<h4>Peran pada AGI-MILK</h4><div class="role">' + d.role + '</div>';
+    d.g.forEach(g => { html += '<h4>' + g[0] + '</h4><table class="spec"><tbody>' + g[1].map(r => '<tr><td>' + r[0] + '</td><td' + (r[2] ? ' class="todo"' : '') + '>' + r[1] + '</td></tr>').join('') + '</tbody></table>'; });
+    if (d.note) html += '<p class="dsfoot">' + d.note + '</p>';
+    if (d.l && d.l.length) html += '<h4>Datasheet resmi</h4><div class="dslinks">' + d.l.map(l => '<a class="btn" href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + ' ↗</a>').join('') + '</div>';
+    html += '<p class="dsfoot">Ringkasan dari datasheet produsen dan laporan proyek. Nilai bertanda kuning belum diisi dan perlu disalin dari label perangkat. Untuk perancangan, gunakan datasheet resmi.</p></div>';
+    dsb.innerHTML = html; ds.classList.add('open'); ds.scrollTop = 0; $('#ds-close').focus();
+  }
+  function closeDS() { ds.classList.remove('open'); if (dsFocus) dsFocus.focus(); }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-ds]'); if (c) { openDS(c.dataset.ds); return; }
+    if (ds.classList.contains('open') && (e.target === ds || e.target.id === 'ds-close')) closeDS();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ds.classList.contains('open')) closeDS(); });
+
   /* ---------- mode presentasi ---------- */
   const pres = $('#present'), cnt = $('#pcount');
   const slides = secs.slice(); let cur = 0;
@@ -112,7 +207,7 @@
   pres.addEventListener('click', enter); $('#pexit').addEventListener('click', leave);
   $('#pprev').addEventListener('click', () => showSlide(cur - 1)); $('#pnext').addEventListener('click', () => showSlide(cur + 1));
   document.addEventListener('keydown', e => {
-    if (!document.body.classList.contains('present') || lb.classList.contains('open')) return;
+    if (!document.body.classList.contains('present') || lb.classList.contains('open') || ds.classList.contains('open')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); showSlide(cur + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(cur - 1); }
     if (e.key === 'Escape') leave();
