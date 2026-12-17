@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AGI-MILK: alat pasteurisasi susu otomatis berbasis PLC Siemens S7-1500, inverter Altivar ATV12, HMI Omron, dan SCADA 3D. Dokumentasi, wiring, program ladder, dan simulasi interaktif.">
 <title>AGI-MILK | Agitator Susu Otomatis</title>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<script defer src="js/app.js?v=5"></script>
+<script defer src="js/app.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -102,11 +102,42 @@
     <button class="panel device" data-ds="hmi"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W-TW01B</h3><p>Layar sentuh 10,1 inci, Ethernet.</p><span class="more">Lihat datasheet →</span></div></button>
     <button class="panel device" data-ds="router"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link TL-WR840N</h3><p>Router Wi-Fi N300 dengan 4 port LAN.</p><span class="more">Lihat datasheet →</span></div></button>
     <button class="panel device" data-ds="suhu"><img src="assets/images/foto-pt100.webp" alt="PT-100, heater, dan relay" loading="lazy"><div><h3>Sensor suhu, heater, dan relay</h3><p>PT-100, heater 220 VAC, dan relay K1. Klik untuk memilih.</p><span class="more">Pilih perangkat →</span></div></button>
-    <button class="panel device mod" data-ds="photo"><div class="modhead">BJM DDT-P</div><div><h3>Sensor photoelectric</h3><p>Diffuse reflective PNP; mendeteksi tutup wadah (%I0.3).</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device" data-ds="photo"><img src="assets/images/foto-photoelectric.jpg" alt="Sensor photoelectric Autonics seri BJ (foto referensi)" loading="lazy" style="object-fit:contain;background:#fff"><div><h3>Sensor photoelectric BJM DDT-P</h3><p>Diffuse reflective PNP; mendeteksi tutup wadah (%I0.3).</p><span class="more">Lihat data →</span></div></button>
     <button class="panel device" data-ds="panel"><img src="assets/images/foto-lampu.webp" alt="Lampu dan tombol" loading="lazy"><div><h3>Lampu dan tombol</h3><p>Hijau/kuning/merah, Start, Stop, emergency stop.</p><span class="more">Lihat data →</span></div></button>
-    <div class="panel dark"><span class="num">JARINGAN</span><p>Subnet 192.168.0.x: PLC .1, router .3, komputer SCADA .4, HMI .6. PLC dan HMI lewat kabel, SCADA lewat Wi-Fi.</p></div>
   </div>
-  <figure style="margin-top:24px;max-width:760px"><img class="zoom" src="assets/images/jaringan.webp" alt="Diagram jaringan" data-cap="Diagram jaringan PLC, HMI, router, dan SCADA" loading="lazy"><figcaption>Diagram jaringan komunikasi.</figcaption></figure>
+  <h3 style="margin-top:40px">Topologi jaringan</h3>
+  <p class="note" style="margin-bottom:16px">Semua perangkat berada pada satu subnet 192.168.0.0/24 dengan IP statis. Router bertindak sebagai switch Ethernet sekaligus access point Wi-Fi.</p>
+  <div class="two topo">
+    <figure>
+      <svg viewBox="0 0 640 400" role="img" aria-label="Topologi jaringan: PLC dan HMI lewat kabel ke router, komputer SCADA lewat Wi-Fi">
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f7fc4"/></marker></defs>
+        <line class="lk" x1="320" y1="112" x2="320" y2="178"/>
+        <line class="lk" x1="258" y1="238" x2="140" y2="296"/>
+        <line class="lk wifi" x1="382" y1="238" x2="500" y2="296"/>
+        <text class="lbl" x="332" y="150">Kabel UTP · RJ45 (X1)</text>
+        <text class="lbl" x="120" y="256" text-anchor="middle">Kabel UTP</text>
+        <text class="lbl" x="522" y="256" text-anchor="middle">Wi-Fi 2,4 GHz</text>
+        <g><rect class="nd plc" x="215" y="30" width="210" height="82" rx="12"/><text class="t1" x="320" y="62" text-anchor="middle">PLC S7-1500</text><text class="t2" x="320" y="82" text-anchor="middle">CPU 1513-1 PN · X1</text><text class="ip" x="320" y="102" text-anchor="middle">192.168.0.1</text></g>
+        <g><rect class="nd rt" x="215" y="178" width="210" height="64" rx="12"/><text class="t1" x="320" y="208" text-anchor="middle">TP-Link TL-WR840N</text><text class="ip" x="320" y="230" text-anchor="middle">192.168.0.3</text></g>
+        <g><rect class="nd hmi" x="30" y="296" width="220" height="82" rx="12"/><text class="t1" x="140" y="328" text-anchor="middle">HMI Omron NB10W</text><text class="t2" x="140" y="347" text-anchor="middle">panel operator lokal</text><text class="ip" x="140" y="367" text-anchor="middle">192.168.0.6</text></g>
+        <g><rect class="nd pc" x="390" y="296" width="220" height="82" rx="12"/><text class="t1" x="500" y="328" text-anchor="middle">Komputer SCADA 3D</text><text class="t2" x="500" y="347" text-anchor="middle">peramban + bridge (port 8080)</text><text class="ip" x="500" y="367" text-anchor="middle">192.168.0.4</text></g>
+      </svg>
+      <figcaption>Topologi fisik. HMI dan SCADA membaca/menulis DB1 di PLC lewat S7 communication (TCP 102) melalui router.</figcaption>
+    </figure>
+    <div>
+      <div class="panel table-scroll"><table class="pins"><thead><tr><th>Perangkat</th><th>Alamat IP</th><th>Media</th></tr></thead><tbody>
+        <tr><td>PLC S7-1500 (X1)</td><td class="ipc">192.168.0.1</td><td>Kabel UTP RJ45</td></tr>
+        <tr><td>TP-Link TL-WR840N</td><td class="ipc">192.168.0.3</td><td>Port LAN (gateway)</td></tr>
+        <tr><td>Komputer SCADA</td><td class="ipc">192.168.0.4</td><td>Wi-Fi 2,4 GHz</td></tr>
+        <tr><td>HMI Omron NB10W</td><td class="ipc">192.168.0.6</td><td>Kabel UTP RJ45</td></tr></tbody></table></div>
+      <ul class="topo-list">
+        <li>Subnet mask <code>255.255.255.0</code> pada semua perangkat.</li>
+        <li>DHCP router dimatikan; alamat tetap tidak boleh bentrok.</li>
+        <li>Ubah IP LAN router ke .3 lebih dulu, karena alamat bawaan dapat sama dengan PLC.</li>
+        <li>Uji dengan <code>ping 192.168.0.1</code> dan <code>ping 192.168.0.6</code> sebelum konfigurasi PLC, HMI, dan SCADA.</li>
+      </ul>
+    </div>
+  </div>
 </div></section>
 
 <!-- 4 -->

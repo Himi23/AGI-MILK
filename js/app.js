@@ -168,7 +168,7 @@
       g: [['Karakteristik', [T('Resistansi pada 0 °C (R0)', '100 Ω'), T('Koefisien (α)', '0,00385 /°C'), T('Pendekatan', 'R ≈ R0 (1 + α·T)'), T('30 °C (batas bawah setting)', '111,7 Ω'), T('63 °C (target LTLT)', '124,4 Ω'), T('72 °C', '127,8 Ω'), T('95 °C (batas atas setting)', '136,6 Ω')]],
         ['Sambungan ke modul', [T('Jumlah kabel probe', 'cek pada probe: modul AI RTD ini memerlukan sambungan 3 atau 4 kawat untuk Pt100', 1)]]],
       l: [] },
-    photo: { name: 'Sensor photoelectric BJM DDT-P', pn: 'BJM DDT-P (Autonics BJ Series)', sub: 'Diffuse reflective, keluaran PNP',
+    photo: { name: 'Sensor photoelectric BJM DDT-P', pn: 'BJM DDT-P (Autonics BJ Series)', sub: 'Diffuse reflective, keluaran PNP', img: ['assets/images/foto-photoelectric.jpg', 'Foto referensi: Autonics BJ300-DDT (seri BJ). Bentuk dapat berbeda dari sensor pada panel.', 'https://www.autonics.com/model/BJ300-DDT-P'],
       role: 'Menghadap tutup wadah: bila tutup terpasang, cahaya terpantul dan keluaran BK mengirim +24 V ke %I0.3 (Sensor_tutup), sehingga interlock aman.',
       g: [['Spesifikasi', [T('Metode deteksi', 'Diffuse reflective (DDT)'), T('Jenis keluaran', 'PNP (sourcing): +24 V saat objek terdeteksi'), T('Tegangan kerja', '12–24 VDC'), T('Warna kabel', 'BN (+24 V), BU (0 V), BK (sinyal ke %I0.3)'), T('Jarak deteksi', 'belum diisi: lihat label tipe sensor (mm)', 1)]]],
       l: [['Katalog BJ Series (Autonics)', 'https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/Catalogue_Sheet_-_BJ_Series.pdf']] },
@@ -189,6 +189,7 @@
     const parent = { cpu: ['plc', 'Modul PLC'], di: ['plc', 'Modul PLC'], dq: ['plc', 'Modul PLC'], ai: ['plc', 'Modul PLC'], aq: ['plc', 'Modul PLC'], pt100: ['suhu', 'Sensor suhu, heater, relay'], heater: ['suhu', 'Sensor suhu, heater, relay'] }[id];
     let html = '<div class="dshead"><span class="pn">' + d.pn + '</span><h3 id="ds-title">' + d.name + '</h3><p>' + d.sub + '</p></div><div class="dsbody">';
     if (parent) html += '<button class="btn dsback" data-ds="' + parent[0] + '">← ' + parent[1] + '</button>';
+    if (d.img) html += '<figure style="margin:0 0 6px;text-align:center"><img src="' + d.img[0] + '" alt="' + d.name + '" style="max-width:240px;margin:auto;border:1px solid var(--line);border-radius:10px"><figcaption>' + d.img[1] + ' Sumber foto: <a href="' + d.img[2] + '" target="_blank" rel="noopener">autonics.com</a>.</figcaption></figure>';
     html += '<h4>Peran pada AGI-MILK</h4><div class="role">' + d.role + '</div>';
     if (d.pick) html += '<h4>Pilih modul</h4><div class="picker">' + d.pick.map(p => '<button class="pick" data-ds="' + p[0] + '"><span class="mono2">' + p[2] + '</span><b>' + p[1] + '</b><small>' + p[3] + '</small></button>').join('') + '</div>';
     d.g.forEach(g => { html += '<h4>' + g[0] + '</h4><table class="spec"><tbody>' + g[1].map(r => '<tr><td>' + r[0] + '</td><td' + (r[2] ? ' class="todo"' : '') + '>' + r[1] + '</td></tr>').join('') + '</tbody></table>'; });

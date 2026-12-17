@@ -200,3 +200,14 @@ button.device:hover{box-shadow:0 8px 24px #0c2a4d24;transform:translateY(-2px);b
 .pick b{display:block;margin:10px 14px 2px;font-size:15px}
 .pick small{display:block;margin:0 14px;color:var(--muted);font-size:12.5px}
 .dsback{margin-bottom:14px;padding:7px 14px}
+
+/* topologi */
+.topo svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}
+.topo .lk{stroke:#1f7fc4;stroke-width:3}
+.topo .lk.wifi{stroke-dasharray:8 6;stroke:#6a4c9c}
+.topo .nd{stroke-width:2}
+.topo .plc{fill:#fff3d6;stroke:#9a6700}.topo .rt{fill:#efe7f8;stroke:#6a4c9c}.topo .hmi{fill:#e8f0fb;stroke:#2b5d9b}.topo .pc{fill:#e5f4ea;stroke:#2e7d4f}
+.topo .t1{font:800 17px system-ui,sans-serif;fill:#0c2a4d}.topo .t2{font:12.5px system-ui,sans-serif;fill:#5d6f82}
+.topo .ip{font:800 15px Consolas,monospace;fill:#14487a}.topo .lbl{font:12.5px system-ui,sans-serif;fill:#5d6f82}
+.topo-list{margin:16px 0 0;padding-left:20px}.topo-list li{margin-bottom:6px}
+.ipc{font-family:Consolas,"Courier New",monospace;font-weight:700;color:var(--blue)}
