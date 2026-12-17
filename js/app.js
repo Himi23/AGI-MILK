@@ -106,6 +106,8 @@
   /* ---------- datasheet perangkat ---------- */
   const T = (k, v, todo) => [k, v, !!todo];
     const DS = {
+    suhu: { name: 'Sensor suhu, heater, dan relay', pn: 'PT-100 · Heater 220 VAC · Relay K1', sub: 'Pilih perangkat untuk melihat datanya', role: 'Rangkaian pengukuran dan pemanasan susu: PT-100 mengukur suhu (%IW2), PLC memutuskan heater menyala atau mati, dan relay K1 menyaklar heater 220 VAC.', g: [],
+      pick: [['pt100', 'Sensor suhu PT-100', 'RTD platina 100 Ω', 'Mengukur suhu susu'], ['heater', 'Heater dan relay K1', '220 VAC · relay 24 VDC', 'Memanaskan susu (%Q0.3)']], l: [] },
     plc: { name: 'PLC SIMATIC S7-1500', pn: 'CPU 1513-1 PN + 4 modul I/O', sub: 'Pilih modul untuk melihat datasheet-nya', role: 'Rak PLC AGI-MILK terdiri atas CPU 1513-1 PN dan empat modul I/O: masukan digital, keluaran digital, masukan analog RTD, dan keluaran analog arus.', g: [],
       pick: [['cpu', 'CPU 1513-1 PN', '6ES7513-1AL02-0AB0', 'Pengendali utama'], ['di', 'DI 16×24VDC HF', '6ES7 521-1BH00-0AB0', 'Masukan digital %I0.0–0.3'], ['dq', 'DQ 16×24VDC/0,5A HF', '6ES7 522-1BH01-0AB0', 'Keluaran digital %Q0.0–0.4'], ['ai', 'AI 8×U/I/RTD/TC ST', '6ES7 531-7KF00-0AB0', 'PT-100 pada %IW2'], ['aq', 'AQ 4×U/I ST', '6ES7 532-5HD00-0AB0', 'Arus 4–20 mA pada %QW2']], l: [] },
     cpu: { name: 'PLC SIMATIC S7-1500 CPU 1513-1 PN', pn: '6ES7513-1AL02-0AB0', sub: 'Pengendali utama sistem',
@@ -184,9 +186,9 @@
   function openDS(id) {
     const d = DS[id]; if (!d) return;
     dsFocus = document.activeElement;
-    const isMod = ['cpu', 'di', 'dq', 'ai', 'aq'].indexOf(id) >= 0;
+    const parent = { cpu: ['plc', 'Modul PLC'], di: ['plc', 'Modul PLC'], dq: ['plc', 'Modul PLC'], ai: ['plc', 'Modul PLC'], aq: ['plc', 'Modul PLC'], pt100: ['suhu', 'Sensor suhu, heater, relay'], heater: ['suhu', 'Sensor suhu, heater, relay'] }[id];
     let html = '<div class="dshead"><span class="pn">' + d.pn + '</span><h3 id="ds-title">' + d.name + '</h3><p>' + d.sub + '</p></div><div class="dsbody">';
-    if (isMod) html += '<button class="btn dsback" data-ds="plc">← Modul PLC</button>';
+    if (parent) html += '<button class="btn dsback" data-ds="' + parent[0] + '">← ' + parent[1] + '</button>';
     html += '<h4>Peran pada AGI-MILK</h4><div class="role">' + d.role + '</div>';
     if (d.pick) html += '<h4>Pilih modul</h4><div class="picker">' + d.pick.map(p => '<button class="pick" data-ds="' + p[0] + '"><span class="mono2">' + p[2] + '</span><b>' + p[1] + '</b><small>' + p[3] + '</small></button>').join('') + '</div>';
     d.g.forEach(g => { html += '<h4>' + g[0] + '</h4><table class="spec"><tbody>' + g[1].map(r => '<tr><td>' + r[0] + '</td><td' + (r[2] ? ' class="todo"' : '') + '>' + r[1] + '</td></tr>').join('') + '</tbody></table>'; });

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AGI-MILK: alat pasteurisasi susu otomatis berbasis PLC Siemens S7-1500, inverter Altivar ATV12, HMI Omron, dan SCADA 3D. Dokumentasi, wiring, program ladder, dan simulasi interaktif.">
 <title>AGI-MILK | Agitator Susu Otomatis</title>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<script defer src="js/app.js?v=4"></script>
+<script defer src="js/app.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -101,9 +101,8 @@
     <button class="panel device" data-ds="motor"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor induksi 3 fasa</h3><p>Penggerak pengaduk. n = 120·f/p.</p><span class="more">Lihat data →</span></div></button>
     <button class="panel device" data-ds="hmi"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W-TW01B</h3><p>Layar sentuh 10,1 inci, Ethernet.</p><span class="more">Lihat datasheet →</span></div></button>
     <button class="panel device" data-ds="router"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link TL-WR840N</h3><p>Router Wi-Fi N300 dengan 4 port LAN.</p><span class="more">Lihat datasheet →</span></div></button>
-    <button class="panel device" data-ds="pt100"><img src="assets/images/foto-pt100.webp" alt="PT-100 dan heater" loading="lazy"><div><h3>Sensor suhu PT-100</h3><p>RTD platina 100 Ω pada 0 °C.</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device" data-ds="suhu"><img src="assets/images/foto-pt100.webp" alt="PT-100, heater, dan relay" loading="lazy"><div><h3>Sensor suhu, heater, dan relay</h3><p>PT-100, heater 220 VAC, dan relay K1. Klik untuk memilih.</p><span class="more">Pilih perangkat →</span></div></button>
     <button class="panel device mod" data-ds="photo"><div class="modhead">BJM DDT-P</div><div><h3>Sensor photoelectric</h3><p>Diffuse reflective PNP; mendeteksi tutup wadah (%I0.3).</p><span class="more">Lihat data →</span></div></button>
-    <button class="panel device mod" data-ds="heater"><div class="modhead">220 VAC · K1</div><div><h3>Heater dan relay K1</h3><p>Pemanas 220 VAC disaklar relay 24 VDC.</p><span class="more">Lihat data →</span></div></button>
     <button class="panel device" data-ds="panel"><img src="assets/images/foto-lampu.webp" alt="Lampu dan tombol" loading="lazy"><div><h3>Lampu dan tombol</h3><p>Hijau/kuning/merah, Start, Stop, emergency stop.</p><span class="more">Lihat data →</span></div></button>
     <div class="panel dark"><span class="num">JARINGAN</span><p>Subnet 192.168.0.x: PLC .1, router .3, komputer SCADA .4, HMI .6. PLC dan HMI lewat kabel, SCADA lewat Wi-Fi.</p></div>
   </div>
