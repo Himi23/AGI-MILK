@@ -7,7 +7,7 @@
 <title>AGI-MILK | Agitator Susu Otomatis</title>
 <link rel="stylesheet" href="css/style.css?v=9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<script defer src="js/app.js?v=7"></script>
+<script defer src="js/app.js?v=8"></script>
 </head>
 <body>
 <header>
@@ -98,7 +98,7 @@
   <div class="grid g4" id="devgrid">
     <button class="panel device" data-ds="plc"><img src="assets/images/foto-plc.webp" alt="PLC S7-1500 dan modul I/O" loading="lazy"><div><h3>PLC S7-1500</h3><p>CPU 1513-1 PN dan modul DI, DQ, AI, AQ. Klik untuk memilih modul.</p><span class="more">Pilih modul →</span></div></button>
     <button class="panel device" data-ds="atv"><img src="assets/images/foto-inverter.webp" alt="Inverter ATV12" loading="lazy"><div><h3>Inverter Altivar ATV12HU15M2</h3><p>1,5 kW, 1 fasa 200–240 V. Mengatur frekuensi motor.</p><span class="more">Lihat datasheet →</span></div></button>
-    <button class="panel device" data-ds="motor"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor induksi 3 fasa</h3><p>Penggerak pengaduk. n = 120·f/p.</p><span class="more">Lihat data →</span></div></button>
+    <button class="panel device" data-ds="motor"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor induksi 3 fasa</h3><p>Penggerak pengaduk: 0,75 kW, 8 kutub, 680 rpm.</p><span class="more">Lihat data →</span></div></button>
     <button class="panel device" data-ds="hmi"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W-TW01B</h3><p>Layar sentuh 10,1 inci, Ethernet.</p><span class="more">Lihat datasheet →</span></div></button>
     <button class="panel device" data-ds="router"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link TL-WR840N</h3><p>Router Wi-Fi N300 dengan 4 port LAN.</p><span class="more">Lihat datasheet →</span></div></button>
     <button class="panel device" data-ds="suhu"><img src="assets/images/foto-pt100.webp" alt="PT-100, heater, dan relay" loading="lazy"><div><h3>Sensor suhu, heater, dan relay</h3><p>PT-100, heater 220 VAC, dan relay K1. Klik untuk memilih.</p><span class="more">Pilih perangkat →</span></div></button>
@@ -213,10 +213,10 @@
     <div class="panel"><h3>drC-: menyesuaikan dengan motor</h3>
       <p class="why">Inverter harus tahu spesifikasi motor yang dikendalikan. Bila salah isi, proteksi termal salah dan arus motor tidak terbatas dengan benar. Semua nilai diambil dari label (nameplate) motor.</p>
       <dl class="params">
-        <dt>nPr</dt><dd>Daya nominal motor (kW). Isi daya pada label motor, <b>bukan</b> 1,5 kW (daya inverter) kecuali motornya 1,5 kW.</dd>
-        <dt>UnS</dt><dd>Tegangan nominal motor (V), sesuai hubungan belitan.</dd>
-        <dt>nCr</dt><dd>Arus nominal motor (A); dasar proteksi termal dan pembatas arus.</dd>
-        <dt>nSP</dt><dd>Kecepatan nominal (rpm), mis. sekitar 1400 rpm untuk motor 4 kutub.</dd>
+        <dt>nPr</dt><dd>Daya nominal motor (kW). Isi daya pada label motor (<b>0,75 kW</b>), <b>bukan</b> 1,5 kW (daya inverter).</dd>
+        <dt>UnS</dt><dd>Tegangan nominal motor (V), sesuai hubungan belitan: <b>220 V</b> (Δ).</dd>
+        <dt>nCr</dt><dd>Arus nominal motor (A); dasar proteksi termal dan pembatas arus: <b>4,13 A</b> (Δ 220 V).</dd>
+        <dt>nSP</dt><dd>Kecepatan nominal (rpm) pada label: <b>680 rpm</b> (motor 8 kutub).</dd>
         <dt>COS</dt><dd>Faktor daya (cos φ) dari label.</dd>
         <dt>FrS, bFr</dt><dd>50 Hz: frekuensi nominal motor dan jaringan listrik.</dd>
         <dt>tUn</dt><dd>Auto-tuning (opsional): inverter mengukur resistansi stator saat motor diam.</dd>
@@ -237,7 +237,7 @@
         <dt>Cd1 = tEr</dt><dd>Perintah jalan dari terminal (LI1), bukan dari panel depan.</dd>
         <dt>ACC, dEC</dt><dd>3 s: waktu naik/turun frekuensi agar pengaduk tidak tersentak.</dd>
         <dt>LSP, HSP</dt><dd>0 Hz dan 50 Hz: 4 mA = 0 Hz, 20 mA = 50 Hz.</dd>
-        <dt>ItH</dt><dd>Sama dengan arus nameplate (nCr): proteksi termal motor.</dd>
+        <dt>ItH</dt><dd>Sama dengan arus nameplate (nCr) = 4,13 A: proteksi termal motor.</dd>
       </dl></div>
   </div>
   <p class="note" style="margin-top:12px">Jalur menu: ENT → ConF → FULL → drC- / I-O- / CtL- / SEt-. Saklar logika ATV12 = SRC. Nama menu perlu dicocokkan pada unit.</p>
@@ -247,7 +247,7 @@
     <h3>Simulasi referensi kecepatan</h3>
     <div class="controls">
       <div><label for="sp">Speed_Setpoint (%)</label><input id="sp" type="range" min="0" max="100" value="50"><span class="val" id="spv">50 %</span></div>
-      <div><label for="poles">Jumlah kutub motor</label><select id="poles"><option value="2">2 kutub</option><option value="4" selected>4 kutub</option><option value="6">6 kutub</option></select></div>
+      <div><label for="poles">Jumlah kutub motor</label><select id="poles"><option value="2">2 kutub</option><option value="4">4 kutub</option><option value="6">6 kutub</option><option value="8" selected>8 kutub (motor proyek)</option></select></div>
       <div><label for="hsp">HSP (Hz)</label><input id="hsp" type="range" min="20" max="60" value="50"><span class="val" id="hspv">50 Hz</span></div>
       <div><label>Perintah RUN (%Q0.4)</label><button class="btn blue" id="run" aria-pressed="true">RUN: ON</button></div>
     </div>
@@ -496,7 +496,7 @@ conn.writeItems(tags, vals, cb);</pre>
       <div class="panel"><h3>Penanganan telemetri</h3>
         <p>Setiap pesan <code>telemetry</code> diuraikan ke satu objek <code>state</code> (suhu, setpoint, status fase, lampu, heater, Altivar_Speed, dan seterusnya). Panel samping, objek 3D, dan layar HMI 3D semuanya membaca objek yang sama, sehingga satu sumber data menggerakkan seluruh tampilan.</p>
         <ul><li>Selama kolom setpoint diedit, nilai dari PLC tidak menimpa isian.</li><li>Setelah <b>WRITE</b>, nilai dari PLC diabaikan selama <b>700 ms</b> agar data yang baru dikirim tidak tertimpa.</li><li>Kecepatan agitator dihitung dari %QW2 yang benar-benar dikirim ke inverter.</li></ul>
-        <div class="formula">kecepatan (%) = <b>Altivar_Speed</b> / 27648 × 100<br>rpm = kecepatan (%) / 100 × 1500</div></div>
+        <div class="formula">kecepatan (%) = <b>Altivar_Speed</b> / 27648 × 100<br>rpm = kecepatan (%) / 100 × 1500</div><p class="note" style="margin-top:10px">Catatan: konstanta 1500 rpm mengasumsikan motor 4 kutub. Motor terpasang 8 kutub (sinkron 750 rpm pada 50 Hz), sehingga tampilan rpm SCADA perlu disesuaikan.</p></div>
       <div class="panel"><h3>Mode live dan simulasi</h3>
         <p>Pada mode <b>LIVE</b> tombol START/STOP mengirim <code>{action}</code> ke bridge. Pada mode <b>LOCAL SIMULATOR</b> halaman menjalankan logika yang meniru program PLC (Safety, histeresis heater 1,5 °C, timer holding, aturan lampu) sehingga bisa diuji tanpa perangkat keras. Emergency stop dan tutup hanya dapat digeser dari layar pada mode simulasi; pada mode LIVE keduanya mengikuti sensor fisik (%I0.0 dan %I0.3).</p></div>
       <div class="panel"><h3>Rentang input</h3>
