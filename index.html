@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AGI-MILK: alat pasteurisasi susu otomatis berbasis PLC Siemens S7-1500, inverter Altivar ATV12, HMI Omron, dan SCADA 3D. Dokumentasi, wiring, program ladder, dan simulasi interaktif.">
 <title>AGI-MILK | Agitator Susu Otomatis</title>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <script defer src="js/app.js?v=6"></script>
 </head>
@@ -210,9 +210,35 @@
   <h2>Inverter ATV12 dan referensi analog arus</h2>
   <p class="lead">Modul AQ PLC mengeluarkan arus 4–20 mA ke masukan AI1 inverter. LI1 menjadi perintah jalan (mode trigger), dan perintah serta referensi diambil dari terminal (mode remote).</p>
   <div class="steps">
-    <div class="panel"><h3>drC-: motor</h3><p>nPr (daya label motor, bukan 1,5 kW), UnS, nCr, nSP, COS, FrS = bFr = 50 Hz, tUn opsional.</p></div>
-    <div class="panel"><h3>I-O-: terminal</h3><p>tCC = 2C, tCt = LEL, AI1t = 0A (mode arus), CrL1 = 4 mA, CrH1 = 20 mA.</p></div>
-    <div class="panel"><h3>CtL- dan SEt-</h3><p>Fr1 = AI1, Cd1 = tEr (remote). ACC = dEC = 3 s, LSP 0 Hz, HSP 50 Hz, ItH = arus nameplate.</p></div>
+    <div class="panel"><h3>drC-: menyesuaikan dengan motor</h3>
+      <p class="why">Inverter harus tahu spesifikasi motor yang dikendalikan. Bila salah isi, proteksi termal salah dan arus motor tidak terbatas dengan benar. Semua nilai diambil dari label (nameplate) motor.</p>
+      <dl class="params">
+        <dt>nPr</dt><dd>Daya nominal motor (kW). Isi daya pada label motor, <b>bukan</b> 1,5 kW (daya inverter) kecuali motornya 1,5 kW.</dd>
+        <dt>UnS</dt><dd>Tegangan nominal motor (V), sesuai hubungan belitan.</dd>
+        <dt>nCr</dt><dd>Arus nominal motor (A); dasar proteksi termal dan pembatas arus.</dd>
+        <dt>nSP</dt><dd>Kecepatan nominal (rpm), mis. sekitar 1400 rpm untuk motor 4 kutub.</dd>
+        <dt>COS</dt><dd>Faktor daya (cos φ) dari label.</dd>
+        <dt>FrS, bFr</dt><dd>50 Hz: frekuensi nominal motor dan jaringan listrik.</dd>
+        <dt>tUn</dt><dd>Auto-tuning (opsional): inverter mengukur resistansi stator saat motor diam.</dd>
+      </dl></div>
+    <div class="panel"><h3>I-O-: sinyal analog arus dan trigger LI1</h3>
+      <p class="why">Modul AQ PLC mengeluarkan arus, bukan tegangan, sehingga masukan AI1 harus diubah ke mode arus. Perintah jalan memakai kendali 2 kawat dari terminal LI1.</p>
+      <dl class="params">
+        <dt>tCC = 2C</dt><dd>Kendali 2 kawat: LI1 berfungsi sebagai perintah jalan maju selama aktif.</dd>
+        <dt>tCt = LEL</dt><dd>Tipe level: motor berputar selama LI1 = 1 (24 V dari %Q0.4) dan berhenti mengikuti rampa dEC saat LI1 = 0. Inilah mode trigger LI1.</dd>
+        <dt>AI1t = 0A</dt><dd>AI1 dibaca sebagai arus (bawaan: tegangan).</dd>
+        <dt>CrL1 = 4,0 mA</dt><dd>Arus yang dipetakan ke 0 % (frekuensi terendah, LSP).</dd>
+        <dt>CrH1 = 20,0 mA</dt><dd>Arus yang dipetakan ke 100 % (frekuensi tertinggi, HSP).</dd>
+      </dl></div>
+    <div class="panel"><h3>CtL- dan SEt-: mode remote dan batas kerja</h3>
+      <p class="why">Mode remote membuat perintah dan referensi hanya datang dari terminal (PLC). Tombol RUN/STOP dan potensiometer di panel depan tidak lagi berpengaruh. SEt- mengatur rampa dan batas frekuensi.</p>
+      <dl class="params">
+        <dt>Fr1 = AI1</dt><dd>Referensi frekuensi dibaca dari masukan analog AI1 (arus 4–20 mA).</dd>
+        <dt>Cd1 = tEr</dt><dd>Perintah jalan dari terminal (LI1), bukan dari panel depan.</dd>
+        <dt>ACC, dEC</dt><dd>3 s: waktu naik/turun frekuensi agar pengaduk tidak tersentak.</dd>
+        <dt>LSP, HSP</dt><dd>0 Hz dan 50 Hz: 4 mA = 0 Hz, 20 mA = 50 Hz.</dd>
+        <dt>ItH</dt><dd>Sama dengan arus nameplate (nCr): proteksi termal motor.</dd>
+      </dl></div>
   </div>
   <p class="note" style="margin-top:12px">Jalur menu: ENT → ConF → FULL → drC- / I-O- / CtL- / SEt-. Saklar logika ATV12 = SRC. Nama menu perlu dicocokkan pada unit.</p>
   <figure style="margin:22px 0"><img class="zoom" src="assets/images/w-inverter.webp" alt="Wiring PLC inverter motor" data-cap="Wiring PLC, inverter ATV12, dan motor" style="max-width:880px;margin:auto"><figcaption>Q0.4 → LI1 (RUN) · QI0 → AI1 (4–20 mA) · M0 → COM.</figcaption></figure>
