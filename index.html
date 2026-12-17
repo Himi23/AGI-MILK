@@ -15,7 +15,7 @@
     <a class="brand" href="#home">AGI<span>-MILK</span><small>SISTEM MANUFAKTUR TERPADU</small></a>
     <button class="btn menu" id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button>
     <nav id="nav">
-      <a href="#overview">Proyek</a><a href="#proses">Proses</a><a href="#arsitektur">Arsitektur</a><a href="#wiring">Wiring</a><a href="#io">I/O PLC</a><a href="#plc">Program PLC</a><a href="#drive">Inverter</a><a href="#demo">Simulasi</a><a href="#hmi">HMI &amp; SCADA</a><a href="#docs">Dokumen</a><a href="#team">Tim</a>
+      <a href="#overview">Proyek</a><a href="#proses">Proses</a><a href="#arsitektur">Arsitektur</a><a href="#wiring">Wiring</a><a href="#io">I/O PLC</a><a href="#plc">Program PLC</a><a href="#drive">Inverter</a><a href="#hmi">HMI &amp; SCADA</a><a href="#docs">Dokumen</a><a href="#team">Tim</a>
     </nav>
     <button class="btn blue" id="present">Mode presentasi</button>
   </div>
@@ -28,7 +28,7 @@
       <p class="eyebrow">Pasteurisasi susu otomatis · PLC S7-1500</p>
       <h1>AGI<span>-MILK</span><br>Agitator Susu Otomatis</h1>
       <p>Alat pasteurisasi susu batch yang memanaskan susu sampai suhu target, menahannya selama waktu yang diatur, dan mengaduknya dengan motor 3 fasa lewat inverter. Dikendalikan PLC Siemens S7-1500 dan dipantau dari HMI Omron serta SCADA 3D.</p>
-      <div class="actions"><a class="btn primary" href="#overview">Lihat proyek</a><a class="btn" href="#demo">Coba simulasi</a><a class="btn" href="#docs">Unduh dokumen</a></div>
+      <div class="actions"><a class="btn primary" href="#overview">Lihat proyek</a><a class="btn" href="#wiring">Lihat wiring</a><a class="btn" href="#docs">Unduh dokumen</a></div>
     </div>
     <figure>
       <img src="assets/images/prototipe.jpg" alt="Prototipe alat AGI-MILK: panel PLC, inverter, motor pengaduk, dan wadah susu">
@@ -201,37 +201,8 @@
 </div></section>
 
 <!-- 8 -->
-<section class="soft" id="demo"><div class="wrap">
-  <span class="num">08 — SIMULASI</span>
-  <h2>Simulasi proses pasteurisasi</h2>
-  <p class="lead">Simulasi ini menjalankan logika yang sama dengan network ladder: interlock Safety, penguncian Sistem_run, fase heating dan holding, histeresis heater, timer TON, dan lampu. Model termalnya sederhana dan dipercepat; hanya untuk memperagakan logika, bukan dinamika termal susu sebenarnya.</p>
-  <div class="sim">
-    <div class="controls">
-      <div><label for="s-sp">Target suhu (°C)</label><input id="s-sp" type="range" min="30" max="95" value="63"><span class="val" id="s-spv">63 °C</span></div>
-      <div><label for="s-t">Lama penahanan (menit)</label><input id="s-t" type="range" min="1" max="10" value="2"><span class="val" id="s-tv">2 menit</span></div>
-      <div><label for="s-sd">Kecepatan pengaduk (%)</label><input id="s-sd" type="range" min="0" max="100" value="60"><span class="val" id="s-sdv">60 %</span></div>
-      <div><label>Masukan fisik</label><div class="sw"><input type="checkbox" id="s-emg" checked> <label for="s-emg" style="margin:0">Emergency stop tidak ditekan</label></div><div class="sw"><input type="checkbox" id="s-lid" checked> <label for="s-lid" style="margin:0">Tutup terpasang</label></div></div>
-    </div>
-    <div class="actions"><button class="btn primary" id="b-start">Start</button><button class="btn" id="b-stop">Stop</button><button class="btn" id="b-reset">Reset suhu</button></div>
-    <div class="statusline"><span class="pill" id="p-phase">STANDBY</span><span class="pill" id="p-heater">HEATER OFF</span><span class="pill" id="p-safe">SAFETY OK</span><div class="lamps" aria-label="Lampu indikator"><i class="lamp g" id="l-g"></i><i class="lamp y" id="l-y"></i><i class="lamp r" id="l-r"></i></div></div>
-    <div class="readouts">
-      <div><small>Suhu_Aktual</small><b id="r-t">28,0 °C</b></div><div><small>Sisa waktu</small><b id="r-rem">00:00</b></div><div><small>Altivar_Speed (%QW2)</small><b id="r-qw">0</b></div><div><small>Status</small><b id="r-st" style="font-size:15px">–</b></div>
-    </div>
-    <canvas id="chart" width="1000" height="230" aria-label="Grafik suhu terhadap waktu"></canvas>
-    <p class="note" style="margin-top:8px">Garis kuning: target suhu; pita: batas bawah histeresis (target − 1,5 °C); latar oranye: heater menyala. Coba tekan emergency stop atau buka tutup saat proses berjalan.</p>
-  </div>
-
-  <div class="sim" style="margin-top:20px">
-    <h3>Sinyal PT-100 ke Suhu_Aktual</h3>
-    <div class="controls"><div><label for="p-t">Suhu susu (°C)</label><input id="p-t" type="range" min="0" max="120" value="72"><span class="val" id="p-tv">72 °C</span></div></div>
-    <div class="readouts"><div><small>R PT-100</small><b id="p-r">127,8 Ω</b></div><div><small>%IW2 (Pt100_Raw)</small><b id="p-iw">720</b></div><div><small>Suhu_Aktual</small><b id="p-ta">72,0 °C</b></div></div>
-    <div class="formula">R ≈ 100 × (1 + 0,00385 × T)   ·   %IW2 = T × 10   ·   Suhu_Aktual = %IW2 / 10,0</div>
-  </div>
-</div></section>
-
-<!-- 9 -->
 <section id="hmi"><div class="wrap">
-  <span class="num">09 — HMI DAN SCADA</span>
+  <span class="num">08 — HMI DAN SCADA</span>
   <h2>Antarmuka operator</h2>
   <p class="lead">HMI Omron NB10W dan SCADA 3D membaca dan menulis alamat DB1 yang sama, sehingga satu perubahan setpoint terlihat pada keduanya.</p>
   <div class="grid">
@@ -260,9 +231,9 @@
   </div>
 </div></section>
 
-<!-- 10 -->
+<!-- 9 -->
 <section class="soft" id="docs"><div class="wrap">
-  <span class="num">10 — DOKUMENTASI TEKNIS</span>
+  <span class="num">09 — DOKUMENTASI TEKNIS</span>
   <h2>Unduh laporan dan presentasi</h2>
   <div class="grid">
     <div class="panel"><h3>Laporan proyek</h3><p>Laporan lengkap: kajian pustaka, desain sistem, wiring, konfigurasi, program PLC, HMI, dan SCADA.</p><a class="btn blue" href="assets/docs/Laporan-AGI-MILK.pdf" download>Unduh PDF</a></div>
@@ -271,9 +242,9 @@
   </div>
 </div></section>
 
-<!-- 11 -->
+<!-- 10 -->
 <section id="team"><div class="wrap">
-  <span class="num">11 — TIM PELAKSANA</span>
+  <span class="num">10 — TIM PELAKSANA</span>
   <h2>Tim AGI-MILK</h2>
   <p class="lead">Mata kuliah Sistem Manufaktur Terpadu, Program Studi Sarjana Terapan Teknik Elektronika, Departemen Teknik Elektro, Politeknik Elektronika Negeri Surabaya.</p>
   <div class="panel" style="margin-bottom:16px"><span class="num">DOSEN PENGAMPU</span><b>Taufiqurrahman, S.ST., M.T.</b><br><small class="note">NIP. 198309202008121001</small></div>
