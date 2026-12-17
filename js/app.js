@@ -105,40 +105,41 @@
 
   /* ---------- datasheet perangkat ---------- */
   const T = (k, v, todo) => [k, v, !!todo];
-  const MALL = a => 'https://mall.industry.siemens.com/mall/en/WW/Catalog/Product/' + a;
-  const DS = {
+    const DS = {
+    plc: { name: 'PLC SIMATIC S7-1500', pn: 'CPU 1513-1 PN + 4 modul I/O', sub: 'Pilih modul untuk melihat datasheet-nya', role: 'Rak PLC AGI-MILK terdiri atas CPU 1513-1 PN dan empat modul I/O: masukan digital, keluaran digital, masukan analog RTD, dan keluaran analog arus.', g: [],
+      pick: [['cpu', 'CPU 1513-1 PN', '6ES7513-1AL02-0AB0', 'Pengendali utama'], ['di', 'DI 16×24VDC HF', '6ES7 521-1BH00-0AB0', 'Masukan digital %I0.0–0.3'], ['dq', 'DQ 16×24VDC/0,5A HF', '6ES7 522-1BH01-0AB0', 'Keluaran digital %Q0.0–0.4'], ['ai', 'AI 8×U/I/RTD/TC ST', '6ES7 531-7KF00-0AB0', 'PT-100 pada %IW2'], ['aq', 'AQ 4×U/I ST', '6ES7 532-5HD00-0AB0', 'Arus 4–20 mA pada %QW2']], l: [] },
     cpu: { name: 'PLC SIMATIC S7-1500 CPU 1513-1 PN', pn: '6ES7513-1AL02-0AB0', sub: 'Pengendali utama sistem',
       role: 'Menjalankan program ladder OB1 (10 network), menyediakan data DB1 untuk HMI dan SCADA, dan memberi 24 VDC (L+/M) ke beban lewat catu dayanya.',
       g: [['Umum', [T('Memori kerja', '300 KB program, 1,5 MB data'), T('Waktu eksekusi instruksi bit', '40 ns'), T('Bahasa / perangkat lunak', 'LAD, FBD, STL, SCL / TIA Portal'), T('Catu daya', '24 VDC')]],
         ['Komunikasi', [T('Antarmuka', '1 × PROFINET IRT, switch 2 port (RJ45), dipakai sebagai X1'), T('Protokol yang dipakai proyek', 'S7 communication (ISO-on-TCP, port 102) untuk HMI dan SCADA'), T('Alamat IP proyek', '192.168.0.1 / 255.255.255.0')]]],
-      l: [['Siemens Industry Mall', MALL('6ES7513-1AL02-0AB0')]] },
+      src: 'Sumber: datasheet Siemens 6ES7513-1AL02-0AB0', l: [] },
     di: { name: 'Modul masukan digital DI 16×24VDC HF', pn: '6ES7 521-1BH00-0AB0', sub: 'SIMATIC S7-1500, 16 kanal dalam 1 grup',
       role: 'Membaca emergency stop (%I0.0), Stop (%I0.1), Start (%I0.2), dan photoelectric tutup (%I0.3). Input delay diatur 3,2 ms agar pantulan kontak tombol tersaring.',
       g: [['Masukan', [T('Jumlah masukan', '16 digital, 1 grup (2 dapat dipakai sebagai counter)'), T('Tegangan nominal', '24 VDC'), T('Sinyal "0" / sinyal "1"', '−30…+5 V / +11…+30 V'), T('Arus masukan sinyal "1"', 'tipikal 2,5 mA'), T('Input delay (diatur)', '0,05 / 0,1 / 0,4 / 1,6 / 3,2 / 12,8 / 20 ms'), T('Kurva masukan', 'tipe 3 (IEC 61131)'), T('Sensor 2 kawat', 'dapat; arus diam maks. 1,5 mA')]],
         ['Catu dan daya', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V), proteksi polaritas terbalik'), T('Arus dari L+', 'maks. 20 mA'), T('Daya dari bus belakang', '1,1 W'), T('Rugi daya', 'tipikal 2,6 W')]],
         ['Diagnosa dan kabel', [T('Diagnosa', 'pemantauan catu, putus kabel (I < 350 µA); alarm diagnosa dan proses'), T('Panjang kabel', 'berpelindung maks. 1000 m; tanpa pelindung maks. 600 m')]],
         ['Fisik', [T('Dimensi (L × T × D)', '35 × 147 × 129 mm'), T('Berat', 'sekitar 240 g'), T('Suhu kerja', 'maks. 60 °C (datar), 40 °C (tegak)'), T('Status HW / firmware', 'FS04 atau lebih baru / V2.2.0')]]],
-      l: [['Siemens Industry Mall', MALL('6ES7521-1BH00-0AB0')]] },
+      src: 'Sumber: datasheet Siemens 6ES7521-1BH00-0AB0', l: [] },
     dq: { name: 'Modul keluaran digital DQ 16×24VDC/0,5A HF', pn: '6ES7 522-1BH01-0AB0', sub: 'SIMATIC S7-1500, 16 kanal dalam 2 grup @ 8',
       role: 'Menggerakkan lampu hijau/kuning/merah (%Q0.0–0.2), kumparan relay K1 untuk heater (%Q0.3), dan LI1 inverter (%Q0.4). Beban kumparan K1 dan lampu harus di bawah 0,5 A per kanal.',
       g: [['Keluaran', [T('Jumlah keluaran', '16 transistor, P-switching (sourcing), 2 grup @ 8'), T('Tegangan keluaran', '24 VDC; sinyal "1" minimal L+ (−0,8 V)'), T('Arus per kanal', 'nominal dan maks. 0,5 A'), T('Arus per grup / per modul', 'maks. 4 A / maks. 8 A'), T('Beban lampu', 'maks. 5 W'), T('Rentang resistansi beban', '48 Ω – 12 kΩ'), T('Arus sisa sinyal "0"', 'maks. 0,5 mA'), T('Tunda keluaran (ohmik)', '"0"→"1" maks. 100 µs; "1"→"0" maks. 500 µs'), T('Frekuensi switching', 'ohmik 100 Hz; induktif 0,5 Hz; lampu 10 Hz')]],
         ['Proteksi dan diagnosa', [T('Proteksi hubung singkat', 'ya, elektronik (ambang tipikal 1 A)'), T('Diagnosa', 'putus kabel, hubung singkat, pemantauan catu, kesalahan kolektif'), T('Nilai pengganti', 'dapat diatur (saat CPU STOP keluaran diatur Turn off)'), T('Panjang kabel', 'berpelindung maks. 1000 m; tanpa pelindung maks. 600 m')]],
         ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V), proteksi polaritas terbalik'), T('Arus dari L+ (elektronik)', 'maks. 30 mA'), T('Daya dari bus belakang / rugi daya', '1,1 W / tipikal 2 W'), T('Dimensi (L × T × D)', '35 × 147 × 129 mm'), T('Status HW / firmware', 'FS02 atau lebih baru / V1.1.0')]]],
-      l: [['Siemens Industry Mall', MALL('6ES7522-1BH01-0AB0')]] },
+      src: 'Sumber: datasheet Siemens 6ES7522-1BH01-0AB0', l: [] },
     ai: { name: 'Modul masukan analog AI 8×U/I/RTD/TC ST', pn: '6ES7 531-7KF00-0AB0', sub: 'SIMATIC S7-1500, 16 bit, akurasi 0,3 %, 8 kanal (4 kanal untuk RTD)',
       role: 'Membaca sensor suhu PT-100 pada kanal 0 dan menyajikannya sebagai %IW2 (Pt100_Raw) dalam satuan 0,1 °C. Hanya 4 dari 8 kanal yang dapat mengukur RTD.',
       g: [['Umum', [T('Jumlah kanal', '8; saat pengukuran resistansi/RTD hanya 4 kanal'), T('Resolusi', 'maks. 16 bit termasuk tanda'), T('Kesalahan penggunaan (seluruh suhu)', '±0,3 % untuk tegangan, arus, dan resistansi'), T('Satuan suhu', '°C / °F / K')]],
         ['Pengukuran RTD', [T('Pt100', 'didukung, tipe Standard dan Climate'), T('Arus ukur Pt100', '1,25 mA'), T('Kesalahan RTD', 'Pt Standard ±1,5 K; Pt Climate ±0,5 K'), T('Sambungan RTD', '3 kawat dan 4 kawat (kompensasi tahanan kabel); 2 kawat hanya untuk PTC'), T('Pemantauan putus kabel', 'ya (waktu konversi tambahan 9 ms)'), T('Penghalusan', 'none / weak / medium / strong')]],
         ['Rentang lain', [T('Tegangan', '±10 V, ±5 V, ±2,5 V, ±1 V, 1–5 V, ±250/±50/±500/±80 mV'), T('Arus', '0–20 mA, ±20 mA, 4–20 mA (beban 25 Ω)'), T('Termokopel', 'tipe B, E, J, K, N, R, S, T'), T('Waktu integrasi / konversi', '2,5 / 16,67 / 20 / 100 ms → 9 / 23 / 27 / 107 ms')]],
         ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V)'), T('Arus dari L+ / daya bus / rugi daya', 'maks. 240 mA / 0,7 W / tipikal 2,7 W'), T('Panjang kabel', 'berpelindung: 800 m (U/I), 200 m (RTD), 50 m (TC)'), T('Status HW / firmware', 'FS04 / V2.0.0')]]],
-      l: [['Siemens Industry Mall', MALL('6ES7531-7KF00-0AB0')]] },
+      src: 'Sumber: datasheet Siemens 6ES7531-7KF00-0AB0', l: [] },
     aq: { name: 'Modul keluaran analog AQ 4×U/I ST', pn: '6ES7 532-5HD00-0AB0', sub: 'SIMATIC S7-1500, 16 bit, akurasi 0,3 %, 4 kanal dalam 1 grup',
       role: 'Mengeluarkan arus 4–20 mA dari %QW2 (Altivar_Speed, 0–27648) ke AI1 inverter. Pakai terminal arus (QI0), beban masukan inverter jauh di bawah batas 750 Ω.',
       g: [['Keluaran', [T('Jumlah keluaran', '4 analog'), T('Rentang tegangan', '0–10 V, 1–5 V, ±10 V'), T('Rentang arus', '0–20 mA, ±20 mA, 4–20 mA'), T('Beban pada keluaran arus', 'maks. 750 Ω; induktif maks. 10 mH'), T('Tegangan terbuka (keluaran arus)', 'maks. 22 V'), T('Resolusi', 'maks. 16 bit termasuk tanda')]],
         ['Waktu dan akurasi', [T('Waktu konversi', '0,5 ms per kanal; siklus semua kanal min. 3,2 ms'), T('Waktu tunak (beban ohmik)', '1,5 ms'), T('Kesalahan penggunaan', '±0,3 % (seluruh suhu); ±0,2 % pada 25 °C'), T('Kesalahan linearitas', '±0,15 %')]],
         ['Diagnosa', [T('Diagnosa', 'putus kabel (hanya keluaran arus), hubung singkat (hanya tegangan), overflow/underflow, pemantauan catu'), T('Nilai pengganti', 'dapat diatur; pada proyek: saat CPU STOP keluar 4 mA (nilai 0)'), T('Panjang kabel', 'berpelindung maks. 800 m (arus), 200 m (tegangan)')]],
         ['Catu dan fisik', [T('Tegangan catu L+', '24 VDC (19,2…28,8 V)'), T('Arus dari L+ / daya bus / rugi daya', 'maks. 190 mA / 0,6 W / tipikal 4 W'), T('Dimensi (L × T × D) / berat', '35 × 147 × 129 mm / sekitar 310 g'), T('Status HW / firmware', 'FS04 / V2.2.0')]]],
-      l: [['Siemens Industry Mall', MALL('6ES7532-5HD00-0AB0')]] },
+      src: 'Sumber: datasheet Siemens 6ES7532-5HD00-0AB0', l: [] },
     atv: { name: 'Inverter Schneider Altivar 12', pn: 'ATV12HU15M2', sub: 'Variable speed drive 1,5 kW (2 HP), masukan 1 fasa 200–240 V',
       role: 'Mengatur frekuensi dan kecepatan motor pengaduk. LI1 menerima perintah RUN dari %Q0.4; AI1 (mode arus 4–20 mA) menerima referensi dari %QW2; COM ke M0.',
       g: [['Daya', [T('Daya motor nominal', '1,5 kW (2 HP)'), T('Tegangan masukan', '200–240 V AC, 1 fasa, 50/60 Hz'), T('Arus masukan', '± 14,9 A (240 V) sampai 17,8 A (200 V)'), T('Tegangan keluaran', '3 fasa (U–V–W), maks. sebesar tegangan masukan'), T('Arus keluaran nominal', '7,5 A'), T('Rentang frekuensi keluaran', '0,5–400 Hz')]],
@@ -183,12 +184,17 @@
   function openDS(id) {
     const d = DS[id]; if (!d) return;
     dsFocus = document.activeElement;
+    const isMod = ['cpu', 'di', 'dq', 'ai', 'aq'].indexOf(id) >= 0;
     let html = '<div class="dshead"><span class="pn">' + d.pn + '</span><h3 id="ds-title">' + d.name + '</h3><p>' + d.sub + '</p></div><div class="dsbody">';
+    if (isMod) html += '<button class="btn dsback" data-ds="plc">← Modul PLC</button>';
     html += '<h4>Peran pada AGI-MILK</h4><div class="role">' + d.role + '</div>';
+    if (d.pick) html += '<h4>Pilih modul</h4><div class="picker">' + d.pick.map(p => '<button class="pick" data-ds="' + p[0] + '"><span class="mono2">' + p[2] + '</span><b>' + p[1] + '</b><small>' + p[3] + '</small></button>').join('') + '</div>';
     d.g.forEach(g => { html += '<h4>' + g[0] + '</h4><table class="spec"><tbody>' + g[1].map(r => '<tr><td>' + r[0] + '</td><td' + (r[2] ? ' class="todo"' : '') + '>' + r[1] + '</td></tr>').join('') + '</tbody></table>'; });
     if (d.note) html += '<p class="dsfoot">' + d.note + '</p>';
-    if (d.l && d.l.length) html += '<h4>Datasheet resmi</h4><div class="dslinks">' + d.l.map(l => '<a class="btn" href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + ' ↗</a>').join('') + '</div>';
-    html += '<p class="dsfoot">Ringkasan dari datasheet produsen dan laporan proyek. Nilai bertanda kuning belum diisi dan perlu disalin dari label perangkat. Untuk perancangan, gunakan datasheet resmi.</p></div>';
+    if (d.l && d.l.length) html += '<h4>Datasheet produsen</h4><div class="dslinks">' + d.l.map(l => '<a class="btn" href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + ' ↗</a>').join('') + '</div>';
+    if (d.src) html += '<p class="dsfoot">' + d.src + '.</p>';
+    if (!d.pick) html += '<p class="dsfoot">Ringkasan dari datasheet produsen dan laporan proyek. Nilai bertanda kuning belum diisi dan perlu disalin dari label perangkat.</p>';
+    html += '</div>';
     dsb.innerHTML = html; ds.classList.add('open'); ds.scrollTop = 0; $('#ds-close').focus();
   }
   function closeDS() { ds.classList.remove('open'); if (dsFocus) dsFocus.focus(); }
