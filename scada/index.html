@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WINCC 3D RUNTIME — PASTEURIZATION UNIT PU-101</title>
+  <style>
+    :root {
+      --bg-base: #111418;
+      --bg-panel: #191d23;
+      --bg-card: #21262e;
+      --bg-inset: #14171c;
+      --border: #323944;
+      --border-strong: #46505f;
+      --text-main: #e2e8f0;
+      --text-dim: #8b95a5;
+      --mono: "Consolas", "Courier New", monospace;
+      --sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    header {
+      height: 46px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sys-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sys-tag {
+      background: #2b323d;
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
+
+    .sys-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sys-net {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+
+    .conn-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    select, input[type="text"], input[type="number"], button {
+      background: var(--bg-inset);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: #60a5fa;
+    }
+
+    button {
+      background: #28303c;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #323c4b;
+    }
+
+    button:active {
+      background: #1e242d;
+    }
+
+    .btn-conn {
+      background: #1e40af;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-conn:hover {
+      background: #1d4ed8;
+    }
+
+    .status-flag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-dim);
+    }
+
+    .status-flag.online {
+      background: #064e3b;
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    .status-flag.offline {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: 0;
+    }
+
+    #viewport {
+      position: relative;
+      background: #0d1014;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .cam-toolbar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      z-index: 5;
+    }
+
+    .cam-toolbar button {
+      font-size: 11px;
+      padding: 4px 8px;
+      background: rgba(25, 29, 35, 0.92);
+    }
+
+    .hud-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(25, 29, 35, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .hover-tag {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(17, 20, 24, 0.95);
+      border: 1px solid #3b82f6;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 7px;
+      z-index: 8;
+      display: none;
+      transform: translate(12px, -24px);
+      white-space: nowrap;
+    }
+
+    .toast-msg {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(25, 29, 35, 0.96);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid #3b82f6;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-main);
+      z-index: 6;
+      display: none;
+    }
+
+    .hmi-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+
+    .hmi-modal-backdrop.open {
+      display: flex;
+    }
+
+    .hmi-modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .hmi-modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hmi-modal-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hmi-live-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .hmi-live-bar strong {
+      display: block;
+      font-size: 13px;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    aside {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 9px;
+    }
+
+    .panel-hdr {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gauge-block {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .gauge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .gauge-title {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .gauge-readout {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: #0b0d10;
+      border: 1px solid var(--border-strong);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 25%;
+      background: #64748b;
+      transition: width 0.15s linear;
+    }
+
+    .bar-fill.heating { background: #d97706; }
+    .bar-fill.holding { background: #2563eb; }
+
+    .bar-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #f8fafc;
+      left: 72%;
+    }
+
+    .gauge-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .metric-cell {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+
+    .metric-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .metric-num {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .seq-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .seq-step {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 2px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .seq-step.active-stby { background: #3f3f46; border-color: #a1a1aa; color: #fff; }
+    .seq-step.active-heat { background: #7c2d12; border-color: #f97316; color: #ffedd5; }
+    .seq-step.active-hold { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+    .seq-step.active-done { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn-run {
+      background: #14532d;
+      border-color: #22c55e;
+      color: #f0fdf4;
+      padding: 8px;
+    }
+
+    .btn-run:hover { background: #166534; }
+
+    .btn-halt {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fef2f2;
+      padding: 8px;
+    }
+
+    .btn-halt:hover { background: #991b1b; }
+
+    .param-table {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .param-table label {
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
+    .param-table input {
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    .sync-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .io-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .io-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+    }
+
+    .led.g { background: #22c55e; border-color: #86efac; }
+    .led.y { background: #eab308; border-color: #fde047; }
+    .led.r { background: #ef4444; border-color: #fca5a5; }
+    .led.a { background: #f97316; border-color: #fdba74; }
+
+    @media (max-width: 1100px) {
+      .sys-net { display: none; }
+    }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      main { grid-template-columns: 1fr; }
+      #viewport { height: 440px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="sys-id">
+      <span class="sys-tag">PU-101</span>
+      <span class="sys-title">MILK PASTEURIZATION &amp; AGITATION UNIT</span>
+      <span class="sys-net">S7-1500 (192.168.0.1) | ROUTER (192.168.0.3) | NB10W (192.168.0.6)</span>
+    </div>
+
+    <div class="conn-controls">
+      <select id="modeSelect">
+        <option value="sim">LOCAL SIMULATOR</option>
+        <option value="live">LIVE PLC (WS)</option>
+      </select>
+      <input id="wsUrlInput" type="text" value="ws://localhost:8080" style="width: 155px; font-family: var(--mono);" />
+      <button id="connectBtn" class="btn-conn">CONNECT</button>
+      <span id="connBadge" class="status-flag">SIM MODE</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewport">
+      <div class="cam-toolbar">
+        <button id="camOverview">PLANT BAY</button>
+        <button id="camVessel">VESSEL &amp; LID</button>
+        <button id="camMotor">3-PHASE MOTOR</button>
+        <button id="camPanel">CABINET &amp; HMI</button>
+        <button id="btnOpenHmiModal">OPEN HMI / SP POPUP</button>
+      </div>
+      <div class="hud-overlay">
+        LMB: Orbit | RMB: Pan | Wheel: Zoom | Klik layar HMI, tombol kabinet 3D, atau tutup tangki (Sim)
+      </div>
+      <div id="hoverTag" class="hover-tag"></div>
+      <div id="toastMsg" class="toast-msg"></div>
+    </div>
+
+    <aside>
+      <div class="panel-box">
+        <div class="panel-hdr">
+          <span>PROCESS TELEMETRY</span>
+          <span id="clockText" style="font-family: var(--mono);">00:00:00</span>
+        </div>
+
+        <div class="gauge-block">
+          <div class="gauge-top">
+            <span class="gauge-title">PRODUCT TEMP (PT100 / DB1.DBD6)</span>
+            <span id="valSuhuAkt" class="gauge-readout">25.0 °C</span>
+          </div>
+          <div class="bar-track">
+            <div id="tempBarFill" class="bar-fill"></div>
+            <div id="tempBarSp" class="bar-marker" title="Setpoint"></div>
+          </div>
+          <div class="gauge-scale">
+            <span>0 °C</span>
+            <span id="lblSpScale">SP: 72.0 °C</span>
+            <span>100 °C</span>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-cell">
+            <div class="metric-lbl">LIVE SETPOINT</div>
+            <div id="valSuhuSet" class="metric-num">72.0 °C</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">AGITATOR</div>
+            <div id="valSpeed" class="metric-num">50% / 750</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">HOLD REM.</div>
+            <div id="valSisa" class="metric-num">00:00</div>
+          </div>
+        </div>
+
+        <div class="seq-strip">
+          <div id="seqStby" class="seq-step active-stby">STANDBY</div>
+          <div id="seqHeat" class="seq-step">HEATING</div>
+          <div id="seqHold" class="seq-step">HOLDING</div>
+          <div id="seqDone" class="seq-step">COMPLETE</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-hdr">
+          <span>OPERATOR CONTROL (DB1)</span>
+          <span id="spSyncTag" style="font-family: var(--mono);">AUTO-SYNC</span>
+        </div>
+
+        <div class="cmd-grid">
+          <button id="btnStart" class="btn-run">START CYCLE</button>
+          <button id="btnStop" class="btn-halt">STOP CYCLE</button>
+        </div>
+
+        <div id="simInterlockRow" class="cmd-grid">
+          <button id="btnToggleCover">LID (%I0.3): CLOSED</button>
+          <button id="btnToggleEmg">E-STOP (%I0.0): OK</button>
+        </div>
+
+        <div class="sync-hint" id="syncStatusText">
+          Mode Simulasi Lokal aktif. Klik tutup tangki atau tombol di atas untuk tes interlock.
+        </div>
+
+        <div class="param-table">
+          <label for="inSuhu">Target Temp [DB1.DBD2] (°C)</label>
+          <input id="inSuhu" type="number" step="0.5" min="0" max="120" value="72.0" />
+
+          <label for="inSpeed">Agitator Speed [DB1.DBD10] (%)</label>
+          <input id="inSpeed" type="number" step="1" min="0" max="100" value="50" />
+
+          <label for="inWaktu">Holding Time [DB1.DBD14] (min)</label>
+          <input id="inWaktu" type="number" step="1" min="0" max="180" value="1" />
+        </div>
+        <button id="btnApplyParams" style="width: 100%;">WRITE PARAMETERS TO PLC</button>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-hdr">
+          <span>PLC I/O &amp; INTERLOCK STATUS</span>
+          <span>S7-1500</span>
+        </div>
+        <div class="io-matrix">
+          <div class="io-cell"><span>%M10.0 SAFETY</span><span id="ledSafety" class="led g"></span></div>
+          <div class="io-cell"><span>%M10.1 FAULT</span><span id="ledFault" class="led"></span></div>
+          <div class="io-cell"><span>%M10.2 SYS_RUN</span><span id="ledRun" class="led"></span></div>
+          <div class="io-cell"><span>%Q0.3 HEATER</span><span id="ledHeater" class="led"></span></div>
+          <div class="io-cell"><span>%Q0.4 ATV_EN</span><span id="ledAltivar" class="led"></span></div>
+          <div class="io-cell"><span>%I0.3 LID_SW</span><span id="ledCover" class="led g"></span></div>
+          <div class="io-cell"><span>%I0.0 EMG_OK</span><span id="ledEmg" class="led g"></span></div>
+          <div class="io-cell">
+            <span>%Q0.0-2 LAMP</span>
+            <span style="display:flex; gap:3px;">
+              <span id="ledG" class="led"></span>
+              <span id="ledY" class="led"></span>
+              <span id="ledR" class="led"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Interactive 3D Cabinet HMI & Setpoint Keypad Modal -->
+  <div id="hmiModalBackdrop" class="hmi-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="hmi-modal">
+      <div class="hmi-modal-hdr">
+        <span>OMRON NB10W / MCP-01 DIRECT PANEL</span>
+        <button id="btnCloseHmiModal" style="padding: 2px 7px;">X</button>
+      </div>
+      <div class="hmi-modal-body">
+        <div class="hmi-live-bar">
+          <div>PV TEMP<strong id="modalPvTemp">25.0 °C</strong></div>
+          <div>SP TEMP<strong id="modalSpTemp">72.0 °C</strong></div>
+          <div>SP SPEED<strong id="modalSpSpeed">50.0 %</strong></div>
+        </div>
+
+        <div class="cmd-grid">
+          <button id="modalBtnStart" class="btn-run">START CYCLE</button>
+          <button id="modalBtnStop" class="btn-halt">STOP CYCLE</button>
+        </div>
+
+        <div class="param-table">
+          <label for="modalInSuhu">Target Suhu [DB1.DBD2] (°C)</label>
+          <input id="modalInSuhu" type="number" step="0.5" min="0" max="120" value="72.0" />
+
+          <label for="modalInSpeed">Kecepatan Motor [DB1.DBD10] (%)</label>
+          <input id="modalInSpeed" type="number" step="1" min="0" max="100" value="50" />
+
+          <label for="modalInWaktu">Lama Proses [DB1.DBD14] (min)</label>
+          <input id="modalInWaktu" type="number" step="1" min="0" max="180" value="1" />
+        </div>
+
+        <div class="cmd-grid" style="margin-bottom: 0;">
+          <button id="modalBtnSyncNow">PULL LIVE FROM PLC</button>
+          <button id="modalBtnWrite" class="btn-conn">SEND TO PLC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    let THREE;
+    let OrbitControls;
+
+    // Muat Three.js dari ./node_modules/three (offline) terlebih dulu, fallback ke esm.sh bila di Preview/online
+    async function loadThreeModules() {
+      const candidates = [
+        {
+          three: './node_modules/three/build/three.module.js',
+          controls: './node_modules/three/examples/jsm/controls/OrbitControls.js'
+        },
+        {
+          three: 'https://esm.sh/three@0.160.0',
+          controls: 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js'
+        }
+      ];
+
+      for (const src of candidates) {
+        try {
+          const threeMod = await import(src.three);
+          const ctrlMod = await import(src.controls);
+          return { THREE: threeMod, OrbitControls: ctrlMod.OrbitControls };
+        } catch (_) {
+          // Lanjut ke sumber berikutnya
+        }
+      }
+      throw new Error('Gagal memuat modul Three.js. Jalankan: npm.cmd install three@0.160.0');
+    }
+
+    const toastEl = document.getElementById('toastMsg');
+    const hoverTag = document.getElementById('hoverTag');
+    let toastTimer = null;
+
+    function notify(text) {
+      toastEl.textContent = text;
+      toastEl.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.style.display = 'none';
+      }, 2800);
+    }
+
+    try {
+      const loaded = await loadThreeModules();
+      THREE = loaded.THREE;
+      OrbitControls = loaded.OrbitControls;
+    } catch (err) {
+      notify(err.message);
+      throw err;
+    }
+
+    // ================= 3D SCENE & INDUSTRIAL PLANT ENVIRONMENT =================
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0f14);
+    scene.fog = new THREE.Fog(0x0c0f14, 16, 44);
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(6.2, 4.3, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(-0.2, 1.75, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2 - 0.025;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 18;
+
+    // Industrial High-Bay Lighting Rig
+    scene.add(new THREE.AmbientLight(0xcbd5e1, 0.48));
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.72));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    keyLight.position.set(7, 12, 8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 28;
+    const shadowBound = 8;
+    keyLight.shadow.camera.left = -shadowBound;
+    keyLight.shadow.camera.right = shadowBound;
+    keyLight.shadow.camera.top = shadowBound;
+    keyLight.shadow.camera.bottom = -shadowBound;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    rimLight.position.set(-8, 6, -6);
+    scene.add(rimLight);
+
+    // Subtle warm point light inside vessel when heater is active
+    const heaterGlowLight = new THREE.PointLight(0xff5500, 0, 3.2);
+    heaterGlowLight.position.set(0.5, 0.95, 0.35);
+    scene.add(heaterGlowLight);
+
+    // ================= PROCEDURAL TEXTURES =================
+    function createBrushedMetalTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#bcc6d0';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y++) {
+        const v = 172 + Math.floor(Math.random() * 28);
+        ctx.fillStyle = `rgb(${v},${v + 4},${v + 9})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      return tex;
+    }
+
+    function createHazardStripeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#18181b';
+      for (let i = -128; i < 256; i += 32) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + 16, 0);
+        ctx.lineTo(i - 48, 128);
+        ctx.lineTo(i - 64, 128);
+        ctx.closePath();
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 1);
+      return tex;
+    }
+
+    function createEpoxyFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1c222b';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 1800; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const v = 24 + Math.floor(Math.random() * 20);
+        ctx.fillStyle = `rgb(${v},${v + 5},${v + 12})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.strokeStyle = '#141920';
+      ctx.lineWidth = 3;
+      for (let p = 0; p <= 512; p += 128) {
+        ctx.beginPath();
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, 512);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, p);
+        ctx.lineTo(512, p);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 8);
+      return tex;
+    }
+
+    function createMilkSwirlTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const cx = 128;
+      const cy = 128;
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 126);
+      grad.addColorStop(0, '#cbd5e1');
+      grad.addColorStop(0.25, '#f1f5f9');
+      grad.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.6)';
+      ctx.lineWidth = 5;
+      for (let arm = 0; arm < 4; arm++) {
+        ctx.beginPath();
+        const baseAng = (arm * Math.PI) / 2;
+        for (let r = 14; r < 118; r += 3) {
+          const ang = baseAng + r * 0.045;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (r === 14) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createPlantSignTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#151c26';
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 504, 120);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(8, 8, 496, 36);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText('DAIRY PROCESSING BAY 01 — HYGIENIC ZONE', 20, 32);
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('PASTEURIZATION UNIT PU-101', 20, 78);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '15px monospace';
+      ctx.fillText('PLC: SIEMENS S7-1500  |  HMI: OMRON NB10W  |  CIP READY', 20, 108);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Live Dynamic Canvas Texture for 3D HMI Screen on Cabinet Door
+    const hmiCanvas = document.createElement('canvas');
+    hmiCanvas.width = 320;
+    hmiCanvas.height = 224;
+    const hmiCtx = hmiCanvas.getContext('2d');
+    const hmiScreenTex = new THREE.CanvasTexture(hmiCanvas);
+
+    function redraw3dHmiCanvas() {
+      const ctx = hmiCtx;
+      ctx.fillStyle = '#09131f';
+      ctx.fillRect(0, 0, 320, 224);
+
+      ctx.strokeStyle = state.faultActive ? '#ef4444' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, 312, 216);
+
+      ctx.fillStyle = state.faultActive ? '#7f1d1d' : '#172554';
+      ctx.fillRect(8, 8, 304, 28);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText('NB10W // PU-101 PASTEURIZER', 16, 26);
+
+      const phaseTxt = state.faultActive
+        ? 'FAULT / INTERLOCK'
+        : state.prosesSelesai
+          ? 'COMPLETE'
+          : state.statusHolding
+            ? 'HOLDING'
+            : state.statusHeating
+              ? 'HEATING'
+              : 'STANDBY';
+      ctx.fillStyle = state.faultActive ? '#dc2626' : (state.sistemRun ? '#16a34a' : '#334155');
+      ctx.fillRect(14, 44, 292, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`STATE: ${phaseTxt}  |  LID: ${state.sensorTutup ? 'CLOSED' : 'OPEN'}`, 22, 60);
+
+      ctx.fillStyle = '#141e2e';
+      ctx.fillRect(14, 76, 142, 68);
+      ctx.fillRect(164, 76, 142, 68);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px monospace';
+      ctx.fillText('PV / SP TEMP', 22, 94);
+      ctx.fillText('SPEED / HOLD', 172, 94);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText(`${state.suhuAktual.toFixed(1)} C`, 22, 118);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`SP: ${state.suhuSetpoint.toFixed(1)} C`, 22, 136);
+
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText(`${Math.round(state.speedSetpoint)}%`, 172, 118);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`REM: ${formatMMSS(state.sisaWaktuDetik)}`, 172, 136);
+
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(14, 154, 142, 54);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(164, 154, 142, 54);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('START', 60, 186);
+      ctx.fillText('STOP', 214, 186);
+
+      hmiScreenTex.needsUpdate = true;
+    }
+
+    const brushedTex = createBrushedMetalTexture();
+    const hazardTex = createHazardStripeTexture();
+    const epoxyFloorTex = createEpoxyFloorTexture();
+    const milkSwirlTex = createMilkSwirlTexture();
+    const plantSignTex = createPlantSignTexture();
+
+    // Industrial Materials
+    const sus304Mat = new THREE.MeshStandardMaterial({
+      map: brushedTex,
+      color: 0xd2dbe4,
+      metalness: 0.84,
+      roughness: 0.24
+    });
+
+    const darkFrameMat = new THREE.MeshStandardMaterial({
+      color: 0x242b35,
+      metalness: 0.65,
+      roughness: 0.48
+    });
+
+    const cabinetMat = new THREE.MeshStandardMaterial({
+      color: 0x4b5563,
+      metalness: 0.42,
+      roughness: 0.52
+    });
+
+    const motorBlueMat = new THREE.MeshStandardMaterial({
+      color: 0x1b3c69,
+      metalness: 0.62,
+      roughness: 0.34
+    });
+
+    const gasketMat = new THREE.MeshStandardMaterial({
+      color: 0x111827,
+      roughness: 0.9,
+      metalness: 0.05
+    });
+
+    const hazardMat = new THREE.MeshStandardMaterial({
+      map: hazardTex,
+      roughness: 0.65,
+      metalness: 0.15
+    });
+
+    const sightGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.08,
+      metalness: 0.05,
+      transmission: 0.55,
+      side: THREE.DoubleSide
+    });
+
+    const milkMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.25,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false
+    });
+
+    const heaterCoilMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      emissive: 0x000000,
+      metalness: 0.72,
+      roughness: 0.34
+    });
+
+    const interactiveMeshes = [];
+
+    // ================= PLANT ENVIRONMENT =================
+    const plantGroup = new THREE.Group();
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 42),
+      new THREE.MeshStandardMaterial({
+        map: epoxyFloorTex,
+        roughness: 0.55,
+        metalness: 0.18
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    plantGroup.add(floor);
+
+    const grid = new THREE.GridHelper(32, 32, 0x334155, 0x1e2530);
+    grid.position.y = 0.004;
+    grid.material.opacity = 0.28;
+    grid.material.transparent = true;
+    plantGroup.add(grid);
+
+    // Hygienic Stainless Floor Drain Grate near Discharge
+    const drainFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.02, 0.45), darkFrameMat);
+    drainFrame.position.set(1.9, 0.01, -0.25);
+    plantGroup.add(drainFrame);
+    for (let g = -0.38; g <= 0.38; g += 0.095) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.026, 0.38), sus304Mat);
+      slat.position.set(1.9 + g, 0.012, -0.25);
+      plantGroup.add(slat);
+    }
+
+    // Back & Left Factory Cleanroom Walls with Hygienic Base Curb & Dado Rail
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.82, metalness: 0.16 });
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.25 });
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 6.8, 0.22), wallMat);
+    backWall.position.set(0, 3.4, -5.8);
+    backWall.receiveShadow = true;
+    plantGroup.add(backWall);
+
+    const backCurb = new THREE.Mesh(new THREE.BoxGeometry(22, 0.38, 0.32), curbMat);
+    backCurb.position.set(0, 0.19, -5.72);
+    plantGroup.add(backCurb);
+
+    const backDado = new THREE.Mesh(new THREE.BoxGeometry(22, 0.08, 0.28), sus304Mat);
+    backDado.position.set(0, 1.35, -5.7);
+    plantGroup.add(backDado);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 6.8, 16), wallMat);
+    leftWall.position.set(-6.4, 3.4, 2.0);
+    leftWall.receiveShadow = true;
+    plantGroup.add(leftWall);
+
+    const leftCurb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 16), curbMat);
+    leftCurb.position.set(-6.32, 0.19, 2.0);
+    plantGroup.add(leftCurb);
+
+    // Plant Bay Signboard on Back Wall
+    const signBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.8, 0.95),
+      new THREE.MeshStandardMaterial({ map: plantSignTex, roughness: 0.4, metalness: 0.1 })
+    );
+    signBoard.position.set(-0.2, 4.35, -5.67);
+    plantGroup.add(signBoard);
+
+    // Utility Process Pipe Rack along Back Wall (Chilled Water, Steam/Hot, Raw Milk Inlet)
+    const pipeBlueMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.45, roughness: 0.35 });
+    const pipeRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.45, roughness: 0.35 });
+    [
+      { y: 2.55, mat: pipeBlueMat, r: 0.055 },
+      { y: 2.85, mat: pipeRedMat, r: 0.06 },
+      { y: 3.18, mat: sus304Mat, r: 0.065 }
+    ].forEach((p) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 18, 16), p.mat);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(0, p.y, -5.45);
+      plantGroup.add(pipe);
+    });
+
+    // Overhead Sanitary Milk Feed Pipe dropping from Back Rack into Vessel Top
+    const feedRun = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 5.15, 16), sus304Mat);
+    feedRun.rotation.x = Math.PI / 2;
+    feedRun.position.set(-0.2, 3.82, -2.92);
+    const feedRiser = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.68, 16), sus304Mat);
+    feedRiser.position.set(-0.2, 3.5, -5.45);
+    const feedDrop = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.72, 16), sus304Mat);
+    feedDrop.position.set(-0.2, 3.48, -0.38);
+    plantGroup.add(feedRun, feedRiser, feedDrop);
+
+    // Background Secondary Buffer / CIP Holding Tank (Right Rear)
+    const cipGroup = new THREE.Group();
+    cipGroup.position.set(4.5, 0, -3.5);
+    const cipBody = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 2.9, 32), sus304Mat);
+    cipBody.position.y = 1.95;
+    cipBody.castShadow = true;
+    const cipTop = new THREE.Mesh(new THREE.SphereGeometry(0.92, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), sus304Mat);
+    cipTop.position.y = 3.4;
+    const cipBase = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.5, 24), darkFrameMat);
+    cipBase.position.y = 0.25;
+    cipGroup.add(cipBody, cipTop, cipBase);
+    plantGroup.add(cipGroup);
+
+    // Stainless QC Sample Workbench (Left Rear)
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(-4.8, 0, -2.4);
+    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.75), sus304Mat);
+    benchTop.position.y = 0.92;
+    benchTop.castShadow = true;
+    const benchShelf = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.04, 0.68), sus304Mat);
+    benchShelf.position.y = 0.32;
+    benchGroup.add(benchTop, benchShelf);
+    [[-0.68, -0.32], [0.68, -0.32], [-0.68, 0.32], [0.68, 0.32]].forEach(([lx, lz]) => {
+      const bLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.9, 10), darkFrameMat);
+      bLeg.position.set(lx, 0.45, lz);
+      benchGroup.add(bLeg);
+    });
+    plantGroup.add(benchGroup);
+
+    // Safety Zone Perimeter Strips around Skid
+    const zoneFront = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.015, 0.12), hazardMat);
+    zoneFront.position.set(-0.25, 0.008, 1.9);
+    const zoneBack = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.015, 0.12), hazardMat);
+    zoneBack.position.set(-0.25, 0.008, -1.9);
+    const zoneLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 3.92), hazardMat);
+    zoneLeft.position.set(-3.14, 0.008, 0);
+    const zoneRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 3.92), hazardMat);
+    zoneRight.position.set(2.64, 0.008, 0);
+    plantGroup.add(zoneFront, zoneBack, zoneLeft, zoneRight);
+
+    // Structural Steel H-Columns & Overhead Gantry Beam + High-Bay LED Fixtures
+    [[-5.8, -5.5], [5.4, -5.5], [-5.8, 4.8]].forEach(([cx, cz]) => {
+      const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.56), darkFrameMat);
+      basePlate.position.set(cx, 0.03, cz);
+      const colWeb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 6.5, 0.34), darkFrameMat);
+      colWeb.position.set(cx, 3.25, cz);
+      colWeb.castShadow = true;
+      const flangeA = new THREE.Mesh(new THREE.BoxGeometry(0.32, 6.5, 0.05), darkFrameMat);
+      flangeA.position.set(cx, 3.25, cz - 0.15);
+      const flangeB = flangeA.clone();
+      flangeB.position.set(cx, 3.25, cz + 0.15);
+      plantGroup.add(basePlate, colWeb, flangeA, flangeB);
+    });
+
+    const headerBeam = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.28, 0.24), darkFrameMat);
+    headerBeam.position.set(-0.2, 5.7, -5.5);
+    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.22, 0.2), darkFrameMat);
+    crossBeam.position.set(-0.2, 5.7, 0.0);
+    plantGroup.add(headerBeam, crossBeam);
+
+    // Suspended High-Bay LED Light Fixtures
+    const ledFixtureMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xe0f2fe,
+      emissiveIntensity: 1.4
+    });
+    [-2.4, 0.6, 3.6].forEach((lx) => {
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.28), darkFrameMat);
+      housing.position.set(lx, 5.52, 0.0);
+      const diffuser = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.22), ledFixtureMat);
+      diffuser.rotation.x = Math.PI / 2;
+      diffuser.position.set(lx, 5.475, 0.0);
+      plantGroup.add(housing, diffuser);
+    });
+
+    // Overhead Cable Tray + Conduit Drop to Control Cabinet
+    const cableTray = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.08, 0.3), sus304Mat);
+    cableTray.position.set(-0.4, 4.65, -2.5);
+    plantGroup.add(cableTray);
+
+    const conduitHoriz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 12), darkFrameMat);
+    conduitHoriz.rotation.x = Math.PI / 2;
+    conduitHoriz.position.set(-1.75, 4.62, -1.42);
+    plantGroup.add(conduitHoriz);
+
+    const conduitDrop = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.55, 12), darkFrameMat);
+    conduitDrop.position.set(-1.75, 3.35, -0.34);
+    plantGroup.add(conduitDrop);
+
+    // Protective Bollards
+    [[2.9, 2.15], [2.9, -2.15]].forEach(([bx, bz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 16), hazardMat);
+      post.position.set(bx, 0.475, bz);
+      post.castShadow = true;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 16), darkFrameMat);
+      cap.position.set(bx, 0.96, bz);
+      plantGroup.add(post, cap);
+    });
+
+    // Industrial Skid Base Platform
+    const skidBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.14, 3.2), darkFrameMat);
+    skidBase.position.set(-0.25, 0.07, 0);
+    skidBase.castShadow = true;
+    skidBase.receiveShadow = true;
+    plantGroup.add(skidBase);
+
+    scene.add(plantGroup);
+
+    // ================= PASTEURIZATION VESSEL (PU-101) =================
+    const vesselGroup = new THREE.Group();
+    vesselGroup.position.set(0.5, 0.14, 0);
+
+    const R = 1.25;
+    const H = 2.45;
+    const winAngle = 0.68;
+
+    // Outer Stainless Jacket Shell with Front Sight-Glass Cutaway
+    const shellArc = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R, H, 48, 1, true, winAngle / 2, Math.PI * 2 - winAngle),
+      sus304Mat
+    );
+    shellArc.position.y = 0.55 + H / 2;
+    shellArc.castShadow = true;
+    shellArc.receiveShadow = true;
+    vesselGroup.add(shellArc);
+
+    const innerShell = new THREE.Mesh(
+      new THREE.CylinderGeometry(R - 0.055, R - 0.055, H, 48, 1, true, winAngle / 2, Math.PI * 2 - winAngle),
+      darkFrameMat
+    );
+    innerShell.position.y = 0.55 + H / 2;
+    vesselGroup.add(innerShell);
+
+    // Sight-Glass Cutaway Window
+    const glassWindow = new THREE.Mesh(
+      new THREE.CylinderGeometry(R - 0.02, R - 0.02, H - 0.24, 24, 1, true, -winAngle / 2, winAngle),
+      sightGlassMat
+    );
+    glassWindow.position.y = 0.55 + H / 2;
+    vesselGroup.add(glassWindow);
+
+    // Top Rim Gasket & Reinforcement Flange Rings
+    [0.57, 1.77, 2.98].forEach((yPos) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 0.025, 0.036, 10, 48), sus304Mat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = yPos;
+      ring.castShadow = true;
+      vesselGroup.add(ring);
+    });
+
+    const topGasket = new THREE.Mesh(new THREE.TorusGeometry(R - 0.02, 0.022, 8, 48), gasketMat);
+    topGasket.rotation.x = Math.PI / 2;
+    topGasket.position.y = 3.01;
+    vesselGroup.add(topGasket);
+
+    // Dished Bottom & 4 Sanitary Tubular Legs
+    const bottomDish = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.88, 0.22, 40), sus304Mat);
+    bottomDish.position.y = 0.46;
+    bottomDish.castShadow = true;
+    vesselGroup.add(bottomDish);
+
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.45, 14), darkFrameMat);
+      leg.position.set(Math.cos(a) * 0.96, 0.225, Math.sin(a) * 0.96);
+      leg.castShadow = true;
+      vesselGroup.add(leg);
+
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.04, 14), sus304Mat);
+      foot.position.set(Math.cos(a) * 0.96, 0.02, Math.sin(a) * 0.96);
+      vesselGroup.add(foot);
+    }
+
+    // Milk Volume Inside Vessel (semi-translucent so impeller & heater are clearly visible)
+    const milkHeight = 1.75;
+    const milkBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(R - 0.06, R - 0.06, milkHeight, 40),
+      milkMat
+    );
+    milkBody.position.y = 0.56 + milkHeight / 2;
+    vesselGroup.add(milkBody);
+
+    // Swirling Vortex Top Surface (clearly shows agitation rotation!)
+    const rippleDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(R - 0.065, 40),
+      new THREE.MeshStandardMaterial({
+        map: milkSwirlTex,
+        roughness: 0.22,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      })
+    );
+    rippleDisc.rotation.x = -Math.PI / 2;
+    rippleDisc.position.y = 0.56 + milkHeight + 0.008;
+    vesselGroup.add(rippleDisc);
+
+    // Thermal Convection Bubbles (Heater ON)
+    const bubbleGroup = new THREE.Group();
+    const bubbles = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.026, 8, 8);
+    const bubbleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 });
+    for (let i = 0; i < 28; i++) {
+      const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+      const ang = (Math.random() - 0.5) * 0.52;
+      const rad = R - 0.13;
+      b.position.set(Math.sin(ang) * rad, 0.65 + Math.random() * 1.6, Math.cos(ang) * rad);
+      b.userData.speed = 0.45 + Math.random() * 0.7;
+      bubbleGroup.add(b);
+      bubbles.push(b);
+    }
+    vesselGroup.add(bubbleGroup);
+
+    // Soft Steam Wisps (when hot and lid is open)
+    const steamGroup = new THREE.Group();
+    const steamPuffs = [];
+    const steamGeo = new THREE.SphereGeometry(0.14, 8, 8);
+    const steamMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 1
+    });
+    for (let i = 0; i < 12; i++) {
+      const s = new THREE.Mesh(steamGeo, steamMat);
+      s.position.set((Math.random() - 0.5) * 1.1, 2.5 + Math.random() * 1.1, 0.25 + Math.random() * 0.65);
+      s.userData.speed = 0.35 + Math.random() * 0.35;
+      steamGroup.add(s);
+      steamPuffs.push(s);
+    }
+    vesselGroup.add(steamGroup);
+
+    // Bottom Heating Element Coil
+    const heaterCoil = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.058, 12, 36), heaterCoilMat);
+    heaterCoil.rotation.x = Math.PI / 2;
+    heaterCoil.position.y = 0.64;
+    vesselGroup.add(heaterCoil);
+
+    // Agitator Shaft, Rotation Indicator Collar & 2-Tier Impeller Blades
+    const agitatorGroup = new THREE.Group();
+    agitatorGroup.position.set(0, 0.6, 0);
+
+    const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 2.52, 16), sus304Mat);
+    mainShaft.position.y = 1.26;
+    agitatorGroup.add(mainShaft);
+
+    // High-contrast rotation indicator collar on exposed upper shaft (above milk level)
+    const indicatorCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.14, 16), darkFrameMat);
+    indicatorCollar.position.y = 2.02;
+    agitatorGroup.add(indicatorCollar);
+
+    const indicatorFlagA = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.048, 0.028), hazardMat);
+    indicatorFlagA.position.set(0, 2.02, 0);
+    agitatorGroup.add(indicatorFlagA);
+
+    // Lower 3-Blade Pitched Turbine Impeller (clearly visible through sight-glass)
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.18, 16), darkFrameMat);
+    hub.position.y = 0.52;
+    agitatorGroup.add(hub);
+
+    const bladeAccentMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.35 });
+    for (let i = 0; i < 3; i++) {
+      const bladeWrap = new THREE.Group();
+      bladeWrap.position.y = 0.52;
+      bladeWrap.rotation.y = (i * Math.PI * 2) / 3;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.032, 0.22), sus304Mat);
+      blade.position.x = 0.44;
+      blade.rotation.x = 0.38;
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.038, 0.24), bladeAccentMat);
+      tip.position.x = 0.82;
+      tip.rotation.x = 0.38;
+      bladeWrap.add(blade, tip);
+      agitatorGroup.add(bladeWrap);
+    }
+
+    // Upper 2-Blade Mixing Paddle (mid-depth, high visibility through sight-glass)
+    const upperHub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 16), darkFrameMat);
+    upperHub.position.y = 1.24;
+    agitatorGroup.add(upperHub);
+
+    for (let i = 0; i < 2; i++) {
+      const uWrap = new THREE.Group();
+      uWrap.position.y = 1.24;
+      uWrap.rotation.y = i * Math.PI + Math.PI / 4;
+      const uBlade = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.028, 0.18), sus304Mat);
+      uBlade.position.x = 0.4;
+      uBlade.rotation.x = -0.32;
+      const uTip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.034, 0.2), darkFrameMat);
+      uTip.position.x = 0.74;
+      uTip.rotation.x = -0.32;
+      uWrap.add(uBlade, uTip);
+      agitatorGroup.add(uWrap);
+    }
+    vesselGroup.add(agitatorGroup);
+
+    // ================= FIXED TOP BRIDGE + DETAILED 3-PHASE MOTOR & GEARBOX =================
+    const rearFixedCover = new THREE.Mesh(
+      new THREE.CylinderGeometry(R + 0.02, R + 0.02, 0.07, 36, 1, false, Math.PI / 2, Math.PI),
+      sus304Mat
+    );
+    rearFixedCover.position.y = 3.04;
+    rearFixedCover.castShadow = true;
+    vesselGroup.add(rearFixedCover);
+
+    const motorBridge = new THREE.Mesh(new THREE.BoxGeometry(R * 2 + 0.08, 0.09, 0.48), sus304Mat);
+    motorBridge.position.set(0, 3.07, -0.05);
+    motorBridge.castShadow = true;
+    vesselGroup.add(motorBridge);
+
+    const gearbox = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.28, 24), darkFrameMat);
+    gearbox.position.set(0, 3.24, -0.05);
+    gearbox.castShadow = true;
+    vesselGroup.add(gearbox);
+
+    const motorBasePlate = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.035, 0.44), darkFrameMat);
+    motorBasePlate.position.set(0.32, 3.13, -0.05);
+    vesselGroup.add(motorBasePlate);
+
+    // 3-Phase Induction Motor
+    const motorGroup = new THREE.Group();
+    motorGroup.position.set(0.42, 3.44, -0.05);
+
+    // Mounting feet
+    [-0.14, 0.14].forEach((fz) => {
+      [-0.14, 0.14].forEach((fx) => {
+        const mFoot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.055), motorBlueMat);
+        mFoot.position.set(fx, -0.22, fz);
+        motorGroup.add(mFoot);
+      });
+    });
+
+    // Shaft coupling from motor to gearbox (rotates visibly when running!)
+    const couplingGroup = new THREE.Group();
+    couplingGroup.position.set(-0.32, 0, 0);
+    const coupling = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.14, 16), sus304Mat);
+    coupling.rotation.z = Math.PI / 2;
+    couplingGroup.add(coupling);
+    for (let cb = 0; cb < 4; cb++) {
+      const cAng = (cb * Math.PI) / 2;
+      const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.022, 0.022), hazardMat);
+      bolt.position.set(0, Math.cos(cAng) * 0.068, Math.sin(cAng) * 0.068);
+      couplingGroup.add(bolt);
+    }
+    motorGroup.add(couplingGroup);
+
+    const statorFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.46, 28), motorBlueMat);
+    statorFrame.rotation.z = Math.PI / 2;
+    statorFrame.castShadow = true;
+    motorGroup.add(statorFrame);
+
+    const driveEndBell = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.19, 0.085, 28), motorBlueMat);
+    driveEndBell.rotation.z = Math.PI / 2;
+    driveEndBell.position.x = -0.25;
+    motorGroup.add(driveEndBell);
+
+    const fanEndBell = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.085, 28), motorBlueMat);
+    fanEndBell.rotation.z = Math.PI / 2;
+    fanEndBell.position.x = 0.25;
+    motorGroup.add(fanEndBell);
+
+    const fanCowl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 28), darkFrameMat);
+    fanCowl.rotation.z = Math.PI / 2;
+    fanCowl.position.x = 0.36;
+    fanCowl.castShadow = true;
+    motorGroup.add(fanCowl);
+
+    // Rotating internal cooling fan blades visible at rear vent
+    const motorFanSpin = new THREE.Group();
+    motorFanSpin.position.set(0.455, 0, 0);
+    for (let i = 0; i < 4; i++) {
+      const fanBlade = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.34, 0.035), sus304Mat);
+      fanBlade.rotation.x = (i * Math.PI) / 4;
+      motorFanSpin.add(fanBlade);
+    }
+    motorGroup.add(motorFanSpin);
+
+    for (let f = -3; f <= 3; f++) {
+      const fin = new THREE.Mesh(new THREE.TorusGeometry(0.232, 0.011, 8, 28), motorBlueMat);
+      fin.rotation.y = Math.PI / 2;
+      fin.position.x = f * 0.056;
+      motorGroup.add(fin);
+    }
+
+    const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.17), darkFrameMat);
+    termBox.position.set(0.02, 0.28, 0);
+    termBox.castShadow = true;
+    motorGroup.add(termBox);
+
+    const cableGland = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.075, 12), sus304Mat);
+    cableGland.rotation.z = Math.PI / 2;
+    cableGland.position.set(0.145, 0.28, 0);
+    motorGroup.add(cableGland);
+
+    const eyeBolt = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.009, 8, 16), sus304Mat);
+    eyeBolt.position.set(-0.11, 0.26, 0);
+    motorGroup.add(eyeBolt);
+
+    vesselGroup.add(motorGroup);
+
+    // ================= HINGED FRONT INSPECTION LID (%I0.3) =================
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 3.06, 0.18);
+
+    [-0.55, 0.55].forEach((hx) => {
+      const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.14, 12), darkFrameMat);
+      hingePin.rotation.z = Math.PI / 2;
+      hingePin.position.set(hx, 0.01, 0);
+      lidPivot.add(hingePin);
+    });
+
+    const lidShape = new THREE.Shape();
+    lidShape.absarc(0, 0, R + 0.015, 0, Math.PI, false);
+    lidShape.lineTo(-(R + 0.015), 0);
+    const lidGeo = new THREE.ExtrudeGeometry(lidShape, {
+      depth: 0.055,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.012,
+      bevelSegments: 3
+    });
+    lidGeo.rotateX(Math.PI / 2);
+
+    const frontLidMesh = new THREE.Mesh(lidGeo, sus304Mat);
+    frontLidMesh.position.set(0, 0.03, -0.18);
+    frontLidMesh.castShadow = true;
+    frontLidMesh.userData.action = 'toggle_lid';
+    frontLidMesh.userData.label = 'TUTUP TANGKI (%I0.3) — Klik untuk Buka/Tutup (Sim)';
+    lidPivot.add(frontLidMesh);
+    interactiveMeshes.push(frontLidMesh);
+
+    const handleLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.09, 10), darkFrameMat);
+    handleLeft.position.set(-0.18, 0.08, 0.85);
+    const handleRight = handleLeft.clone();
+    handleRight.position.x = 0.18;
+    const handleGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.42, 12), darkFrameMat);
+    handleGrip.rotation.z = Math.PI / 2;
+    handleGrip.position.set(0, 0.12, 0.85);
+    handleGrip.userData.action = 'toggle_lid';
+    handleGrip.userData.label = 'TUTUP TANGKI (%I0.3) — Klik untuk Buka/Tutup (Sim)';
+    lidPivot.add(handleLeft, handleRight, handleGrip);
+    interactiveMeshes.push(handleGrip);
+
+    vesselGroup.add(lidPivot);
+
+    // Inductive Proximity / Limit Switch Sensor (%I0.3) on Front Tank Rim
+    const sensorBracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.14), darkFrameMat);
+    sensorBracket.position.set(0.68, 2.98, R - 0.18);
+    vesselGroup.add(sensorBracket);
+
+    const lidSensorLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.9 });
+    const lidSensorLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), lidSensorLedMat);
+    lidSensorLed.position.set(0.68, 3.04, R - 0.12);
+    vesselGroup.add(lidSensorLed);
+
+    // PT100 Probe & Sanitary Discharge Piping + Pump
+    const probeStem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.46, 10), sus304Mat);
+    probeStem.rotation.z = Math.PI / 2;
+    probeStem.position.set(R + 0.06, 1.4, 0.28);
+    vesselGroup.add(probeStem);
+
+    const probeHead = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.13, 16), darkFrameMat);
+    probeHead.position.set(R + 0.29, 1.43, 0.28);
+    vesselGroup.add(probeHead);
+
+    const outPipeHoriz = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.95, 16), sus304Mat);
+    outPipeHoriz.rotation.z = Math.PI / 2;
+    outPipeHoriz.position.set(R + 0.36, 0.48, -0.25);
+    vesselGroup.add(outPipeHoriz);
+
+    const triClampA = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.015, 10, 20), sus304Mat);
+    triClampA.rotation.y = Math.PI / 2;
+    triClampA.position.set(R + 0.16, 0.48, -0.25);
+    vesselGroup.add(triClampA);
+
+    const valveBody = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.08, 18), darkFrameMat);
+    valveBody.rotation.z = Math.PI / 2;
+    valveBody.position.set(R + 0.44, 0.48, -0.25);
+    vesselGroup.add(valveBody);
+
+    const valveLever = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.24, 0.036), motorBlueMat);
+    valveLever.position.set(R + 0.44, 0.61, -0.25);
+    vesselGroup.add(valveLever);
+
+    const pumpVolute = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 22), sus304Mat);
+    pumpVolute.rotation.z = Math.PI / 2;
+    pumpVolute.position.set(R + 0.88, 0.48, -0.25);
+    vesselGroup.add(pumpVolute);
+
+    const pumpMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 20), motorBlueMat);
+    pumpMotor.rotation.z = Math.PI / 2;
+    pumpMotor.position.set(R + 1.12, 0.48, -0.25);
+    vesselGroup.add(pumpMotor);
+
+    scene.add(vesselGroup);
+
+    // ================= CONTROL CABINET (MCP-01), INTERACTIVE HMI & ANDON TOWER =================
+    const cabinetGroup = new THREE.Group();
+    cabinetGroup.position.set(-1.75, 0.14, 0);
+
+    const cabStand = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.85, 0.6), darkFrameMat);
+    cabStand.position.y = 0.425;
+    cabStand.castShadow = true;
+    cabinetGroup.add(cabStand);
+
+    const cabBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.38, 0.64), cabinetMat);
+    cabBox.position.y = 1.54;
+    cabBox.castShadow = true;
+    cabBox.receiveShadow = true;
+    cabinetGroup.add(cabBox);
+
+    const doorTrim = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.28, 0.02), darkFrameMat);
+    doorTrim.position.set(0, 1.54, 0.325);
+    cabinetGroup.add(doorTrim);
+
+    const doorLatch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 0.03), sus304Mat);
+    doorLatch.position.set(0.33, 1.54, 0.34);
+    cabinetGroup.add(doorLatch);
+
+    const hmiBezel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.03), darkFrameMat);
+    hmiBezel.position.set(0, 1.82, 0.335);
+    cabinetGroup.add(hmiBezel);
+
+    const hmiScreenMat = new THREE.MeshStandardMaterial({
+      map: hmiScreenTex,
+      emissiveMap: hmiScreenTex,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.42,
+      roughness: 0.2
+    });
+    const hmiScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.31), hmiScreenMat);
+    hmiScreen.position.set(0, 1.82, 0.352);
+    hmiScreen.userData.action = 'open_hmi';
+    hmiScreen.userData.label = 'LAYAR HMI NB10W — Klik untuk Buka Panel Setpoint';
+    cabinetGroup.add(hmiScreen);
+    interactiveMeshes.push(hmiScreen);
+
+    const panelButtons = [];
+    function makePanelButton(x, y, colorHex, actionName, labelText, scaleXZ = 1.0) {
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.045 * scaleXZ, 0.05 * scaleXZ, 0.02, 18), darkFrameMat);
+      bezel.rotation.x = Math.PI / 2;
+      bezel.position.set(x, y, 0.335);
+      cabinetGroup.add(bezel);
+
+      const capMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.32 });
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * scaleXZ, 0.035 * scaleXZ, 0.028, 18), capMat);
+      cap.rotation.x = Math.PI / 2;
+      cap.position.set(x, y, 0.352);
+      cap.userData.action = actionName;
+      cap.userData.label = labelText;
+      cap.userData.baseZ = 0.352;
+      cap.userData.pressAnim = 0;
+      cabinetGroup.add(cap);
+      interactiveMeshes.push(cap);
+      panelButtons.push(cap);
+      return cap;
+    }
+
+    makePanelButton(-0.21, 1.38, 0x16a34a, 'start', 'TOMBOL START (DB1.DBX0.0)');
+    makePanelButton(-0.02, 1.38, 0xdc2626, 'stop', 'TOMBOL STOP (DB1.DBX0.1)');
+    makePanelButton(0.19, 1.38, 0xb91c1c, 'estop', 'EMERGENCY STOP (%I0.0)', 1.25);
+
+    makePanelButton(-0.12, 1.16, 0x2563eb, 'sp_inc', 'SETPOINT SUHU +1.0 °C');
+    makePanelButton(0.1, 1.16, 0x475569, 'sp_dec', 'SETPOINT SUHU -1.0 °C');
+
+    // 3-Tier Industrial Andon Tower Lamp
+    const towerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.44, 14), sus304Mat);
+    towerPole.position.set(-0.25, 2.45, 0);
+    cabinetGroup.add(towerPole);
+
+    const lampRedMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0x000000, roughness: 0.25 });
+    const lampYellowMat = new THREE.MeshStandardMaterial({ color: 0x713f12, emissive: 0x000000, roughness: 0.25 });
+    const lampGreenMat = new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x000000, roughness: 0.25 });
+
+    const tierRed = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.135, 20), lampRedMat);
+    tierRed.position.set(-0.25, 2.89, 0);
+    const tierYellow = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.135, 20), lampYellowMat);
+    tierYellow.position.set(-0.25, 2.75, 0);
+    const tierGreen = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.135, 20), lampGreenMat);
+    tierGreen.position.set(-0.25, 2.61, 0);
+
+    const towerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.032, 20), darkFrameMat);
+    towerCap.position.set(-0.25, 2.97, 0);
+
+    cabinetGroup.add(tierRed, tierYellow, tierGreen, towerCap);
+    scene.add(cabinetGroup);
+
+    // ================= PROCESS & SETPOINT SYNC STATE =================
+    const state = {
+      mode: 'sim',
+      wsConnected: false,
+      emgBtn: true,
+      btnStop: false,
+      btnStart: false,
+      sensorTutup: true,
+      lampHijau: false,
+      lampKuning: true,
+      lampMerah: false,
+      heater: false,
+      enableAltivar: false,
+      altivarSpeed: 0,
+      safety: true,
+      faultActive: false,
+      sistemRun: false,
+      suhuSetpoint: 72.0,
+      suhuAktual: 25.0,
+      speedSetpoint: 50.0,
+      waktuSetMenit: 1,
+      sisaWaktuDetik: 0,
+      statusHeating: false,
+      statusHolding: false,
+      prosesSelesai: false
+    };
+
+    let simHoldingElapsedMs = 0;
+    let simHeaterCmd = false;
+    let ws = null;
+    let suppressRemoteSpUntil = 0;
+    let lastHmiRedraw = 0;
+
+    const inSuhu = document.getElementById('inSuhu');
+    const inSpeed = document.getElementById('inSpeed');
+    const inWaktu = document.getElementById('inWaktu');
+    const modalInSuhu = document.getElementById('modalInSuhu');
+    const modalInSpeed = document.getElementById('modalInSpeed');
+    const modalInWaktu = document.getElementById('modalInWaktu');
+    const hmiModalBackdrop = document.getElementById('hmiModalBackdrop');
+
+    const spInputs = [inSuhu, inSpeed, inWaktu, modalInSuhu, modalInSpeed, modalInWaktu];
+
+    function isAnySetpointInputFocused() {
+      return spInputs.includes(document.activeElement);
+    }
+
+    function syncSetpointInputsFromState(force = false) {
+      if (!force && (isAnySetpointInputFocused() || performance.now() < suppressRemoteSpUntil)) {
+        return;
+      }
+      const suhuStr = Number(state.suhuSetpoint).toFixed(1);
+      const speedStr = Number(state.speedSetpoint).toFixed(0);
+      const waktuStr = String(Math.round(Number(state.waktuSetMenit)));
+
+      if (document.activeElement !== inSuhu) inSuhu.value = suhuStr;
+      if (document.activeElement !== inSpeed) inSpeed.value = speedStr;
+      if (document.activeElement !== inWaktu) inWaktu.value = waktuStr;
+
+      if (document.activeElement !== modalInSuhu) modalInSuhu.value = suhuStr;
+      if (document.activeElement !== modalInSpeed) modalInSpeed.value = speedStr;
+      if (document.activeElement !== modalInWaktu) modalInWaktu.value = waktuStr;
+    }
+
+    function openHmiModal() {
+      syncSetpointInputsFromState(true);
+      hmiModalBackdrop.classList.add('open');
+    }
+
+    function closeHmiModal() {
+      hmiModalBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('btnOpenHmiModal').addEventListener('click', openHmiModal);
+    document.getElementById('btnCloseHmiModal').addEventListener('click', closeHmiModal);
+    hmiModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === hmiModalBackdrop) closeHmiModal();
+    });
+
+    // Raycaster for 3D Cabinet HMI, Pushbuttons, Lid & Hover Tooltip
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function updatePointerNdc(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      return rect;
+    }
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const rect = updatePointerNdc(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        renderer.domElement.style.cursor = 'pointer';
+        hoverTag.textContent = hits[0].object.userData.label || 'INTERACTIVE';
+        hoverTag.style.left = `${e.clientX - rect.left}px`;
+        hoverTag.style.top = `${e.clientY - rect.top}px`;
+        hoverTag.style.display = 'block';
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hoverTag.style.display = 'none';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      hoverTag.style.display = 'none';
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      updatePointerNdc(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length === 0) return;
+
+      const hitObj = hits[0].object;
+      const act = hitObj.userData.action;
+
+      if (typeof hitObj.userData.pressAnim === 'number') {
+        hitObj.userData.pressAnim = 1.0;
+      }
+
+      if (act === 'open_hmi') {
+        openHmiModal();
+      } else if (act === 'start') {
+        triggerStart();
+        notify('Panel 3D: Perintah START dikirim');
+      } else if (act === 'stop') {
+        triggerStop();
+        notify('Panel 3D: Perintah STOP dikirim');
+      } else if (act === 'estop') {
+        if (state.mode === 'sim') {
+          toggleEmergencySim();
+          notify(`Panel 3D: E-STOP ${state.emgBtn ? 'AMAN (OK)' : 'TRIPPED'}`);
+        } else {
+          notify('Mode LIVE PLC: gunakan tombol E-Stop fisik panel');
+        }
+      } else if (act === 'toggle_lid') {
+        if (state.mode === 'sim') {
+          toggleLidSim();
+          notify(`Tutup Tangki: ${state.sensorTutup ? 'TERTUTUP RAPAT' : 'TERBUKA (Interlock Aktif)'}`);
+        } else {
+          notify('Mode LIVE PLC: status tutup mengikuti sensor fisik %I0.3');
+        }
+      } else if (act === 'sp_inc') {
+        adjustSetpointQuick(1.0);
+      } else if (act === 'sp_dec') {
+        adjustSetpointQuick(-1.0);
+      }
+    });
+
+    // Camera Presets
+    document.getElementById('camOverview').addEventListener('click', () => {
+      camera.position.set(6.2, 4.3, 7.2);
+      controls.target.set(-0.2, 1.75, 0);
+    });
+    document.getElementById('camVessel').addEventListener('click', () => {
+      camera.position.set(0.5, 2.55, 4.35);
+      controls.target.set(0.5, 2.0, 0);
+    });
+    document.getElementById('camMotor').addEventListener('click', () => {
+      camera.position.set(2.35, 4.35, 2.15);
+      controls.target.set(0.75, 3.45, -0.05);
+    });
+    document.getElementById('camPanel').addEventListener('click', () => {
+      camera.position.set(-1.75, 1.95, 2.25);
+      controls.target.set(-1.75, 1.65, 0);
+    });
+
+    // ================= WEBSOCKET & COMMANDS =================
+    const modeSelect = document.getElementById('modeSelect');
+    const wsUrlInput = document.getElementById('wsUrlInput');
+    const connectBtn = document.getElementById('connectBtn');
+    const connBadge = document.getElementById('connBadge');
+    const simInterlockRow = document.getElementById('simInterlockRow');
+
+    function sendWs(payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+        return true;
+      }
+      notify('WebSocket belum terhubung ke bridge.js');
+      return false;
+    }
+
+    function triggerStart() {
+      if (state.mode === 'live') {
+        sendWs({ action: 'start' });
+        return;
+      }
+      if (state.safety) {
+        state.prosesSelesai = false;
+        state.sistemRun = true;
+      } else {
+        notify('Tidak bisa START: Tutup terbuka atau E-Stop aktif!');
+      }
+    }
+
+    function triggerStop() {
+      if (state.mode === 'live') {
+        sendWs({ action: 'stop' });
+        return;
+      }
+      state.sistemRun = false;
+      state.statusHeating = false;
+      state.statusHolding = false;
+      simHeaterCmd = false;
+    }
+
+    function toggleLidSim() {
+      state.sensorTutup = !state.sensorTutup;
+      document.getElementById('btnToggleCover').textContent =
+        `LID (%I0.3): ${state.sensorTutup ? 'CLOSED' : 'OPEN'}`;
+    }
+
+    function toggleEmergencySim() {
+      state.emgBtn = !state.emgBtn;
+      document.getElementById('btnToggleEmg').textContent =
+        `E-STOP (%I0.0): ${state.emgBtn ? 'OK' : 'TRIPPED'}`;
+    }
+
+    function writeParameters(suhu, speed, waktu) {
+      if (Number.isNaN(suhu) || Number.isNaN(speed) || Number.isNaN(waktu)) {
+        notify('Nilai parameter tidak valid');
+        return;
+      }
+
+      if (state.mode === 'live') {
+        if (sendWs({
+          action: 'set_params',
+          suhuSetpoint: suhu,
+          speedSetpoint: speed,
+          waktuMenit: waktu
+        })) {
+          suppressRemoteSpUntil = performance.now() + 700;
+          state.suhuSetpoint = suhu;
+          state.speedSetpoint = speed;
+          state.waktuSetMenit = waktu;
+          syncSetpointInputsFromState(true);
+          notify(`Setpoint dikirim ke PLC: ${suhu.toFixed(1)}°C | ${speed}% | ${waktu}m`);
+        }
+      } else {
+        state.suhuSetpoint = suhu;
+        state.speedSetpoint = speed;
+        if (waktu >= 0) {
+          state.waktuSetMenit = waktu;
+          simHoldingElapsedMs = 0;
+        }
+        syncSetpointInputsFromState(true);
+        notify(`Setpoint simulasi diperbarui: ${suhu.toFixed(1)}°C | ${speed}% | ${waktu}m`);
+      }
+    }
+
+    function adjustSetpointQuick(deltaTemp) {
+      const nextSuhu = Math.max(0, Math.min(120, Number(state.suhuSetpoint) + deltaTemp));
+      writeParameters(nextSuhu, Number(state.speedSetpoint), Math.round(Number(state.waktuSetMenit)));
+    }
+
+    document.getElementById('btnStart').addEventListener('click', triggerStart);
+    document.getElementById('btnStop').addEventListener('click', triggerStop);
+    document.getElementById('modalBtnStart').addEventListener('click', triggerStart);
+    document.getElementById('modalBtnStop').addEventListener('click', triggerStop);
+
+    document.getElementById('btnApplyParams').addEventListener('click', () => {
+      writeParameters(
+        parseFloat(inSuhu.value),
+        parseFloat(inSpeed.value),
+        parseInt(inWaktu.value, 10)
+      );
+    });
+
+    document.getElementById('modalBtnWrite').addEventListener('click', () => {
+      writeParameters(
+        parseFloat(modalInSuhu.value),
+        parseFloat(modalInSpeed.value),
+        parseInt(modalInWaktu.value, 10)
+      );
+    });
+
+    document.getElementById('modalBtnSyncNow').addEventListener('click', () => {
+      suppressRemoteSpUntil = 0;
+      syncSetpointInputsFromState(true);
+      notify('Nilai input disinkronkan ulang dari PLC');
+    });
+
+    document.getElementById('btnToggleCover').addEventListener('click', () => {
+      if (state.mode !== 'sim') return;
+      toggleLidSim();
+    });
+
+    document.getElementById('btnToggleEmg').addEventListener('click', () => {
+      if (state.mode !== 'sim') return;
+      toggleEmergencySim();
+    });
+
+    modeSelect.addEventListener('change', () => {
+      state.mode = modeSelect.value;
+      simInterlockRow.style.display = state.mode === 'sim' ? 'grid' : 'none';
+      suppressRemoteSpUntil = 0;
+      if (state.mode === 'sim') {
+        connBadge.textContent = 'SIM MODE';
+        connBadge.className = 'status-flag';
+        document.getElementById('syncStatusText').textContent =
+          'Mode Simulasi Lokal aktif. Klik tutup tangki atau tombol di atas untuk tes interlock.';
+      } else {
+        connBadge.textContent = state.wsConnected ? 'PLC ONLINE' : 'DISCONNECTED';
+        connBadge.className = state.wsConnected ? 'status-flag online' : 'status-flag offline';
+        document.getElementById('syncStatusText').textContent =
+          'Setpoint otomatis mengikuti perubahan HMI Omron / DB1 PLC.';
+      }
+    });
+
+    connectBtn.addEventListener('click', () => {
+      if (ws) ws.close();
+      ws = new WebSocket(wsUrlInput.value.trim());
+
+      ws.onopen = () => {
+        state.wsConnected = true;
+        modeSelect.value = 'live';
+        state.mode = 'live';
+        simInterlockRow.style.display = 'none';
+        suppressRemoteSpUntil = 0;
+        connBadge.textContent = 'PLC ONLINE';
+        connBadge.className = 'status-flag online';
+        notify('Terhubung ke WebSocket Bridge S7-1500');
+      };
+
+      ws.onclose = () => {
+        state.wsConnected = false;
+        if (state.mode === 'live') {
+          connBadge.textContent = 'DISCONNECTED';
+          connBadge.className = 'status-flag offline';
+        }
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'plc_status') {
+            connBadge.textContent = msg.connected ? 'PLC ONLINE' : 'PLC OFFLINE';
+            connBadge.className = msg.connected ? 'status-flag online' : 'status-flag offline';
+          }
+          if (msg.type === 'telemetry' && msg.data) {
+            const d = msg.data;
+            state.emgBtn = Boolean(d.Emg_Btn);
+            state.btnStop = Boolean(d.Btn_stop);
+            state.btnStart = Boolean(d.Btn_Start);
+            state.sensorTutup = Boolean(d.Sensor_tutup);
+            state.lampHijau = Boolean(d.Lamp_Hijau);
+            state.lampKuning = Boolean(d.Lamp_Kuning);
+            state.lampMerah = Boolean(d.Lamp_Merah);
+            state.heater = Boolean(d.Heater);
+            state.enableAltivar = Boolean(d.Enable_Altivar);
+            state.altivarSpeed = Number(d.Altivar_Speed ?? 0);
+            state.safety = Boolean(d.Safety);
+            state.faultActive = Boolean(d.Fault_active);
+            state.sistemRun = Boolean(d.Sistem_run);
+
+            if (typeof d.Suhu_Setpoint === 'number' && !Number.isNaN(d.Suhu_Setpoint)) {
+              state.suhuSetpoint = d.Suhu_Setpoint;
+            }
+            if (typeof d.Speed_Setpoint === 'number' && !Number.isNaN(d.Speed_Setpoint)) {
+              state.speedSetpoint = d.Speed_Setpoint;
+            }
+            if (typeof d.Waktu_Set_Menit === 'number' && !Number.isNaN(d.Waktu_Set_Menit)) {
+              state.waktuSetMenit = d.Waktu_Set_Menit;
+            }
+
+            state.suhuAktual = Number(d.Suhu_Aktual ?? state.suhuAktual);
+            state.sisaWaktuDetik = Number(d.Sisa_waktu_Detik ?? state.sisaWaktuDetik);
+            state.statusHeating = Boolean(d.Status_Heating);
+            state.statusHolding = Boolean(d.Status_Holding);
+            state.prosesSelesai = Boolean(d.Proses_Selesai);
+
+            syncSetpointInputsFromState(false);
+          }
+        } catch (_) {}
+      };
+    });
+
+    function stepSimulation(dtSec) {
+      if (state.mode !== 'sim') return;
+
+      state.safety = Boolean(state.emgBtn && state.sensorTutup);
+      state.faultActive = !state.safety;
+
+      if (!state.safety) {
+        state.sistemRun = false;
+        simHeaterCmd = false;
+      }
+
+      if (state.sistemRun && state.safety) {
+        if (state.suhuAktual >= state.suhuSetpoint) {
+          state.statusHolding = true;
+          state.statusHeating = false;
+        }
+
+        const lowerBound = state.suhuSetpoint - 1.5;
+        if (state.suhuAktual <= lowerBound || (!state.statusHolding && state.suhuAktual < state.suhuSetpoint)) {
+          simHeaterCmd = true;
+        } else if (state.suhuAktual >= state.suhuSetpoint) {
+          simHeaterCmd = false;
+        }
+
+        state.heater = simHeaterCmd;
+        state.enableAltivar = true;
+        const clamped = Math.max(0, Math.min(100, state.speedSetpoint));
+        state.altivarSpeed = Math.round((clamped / 100) * 27648);
+
+        if (state.statusHolding) {
+          simHoldingElapsedMs += dtSec * 1000;
+          const totalMs = Math.max(1, state.waktuSetMenit) * 60000;
+          const remMs = Math.max(0, totalMs - simHoldingElapsedMs);
+          state.sisaWaktuDetik = Math.ceil(remMs / 1000);
+          if (remMs <= 0) {
+            state.prosesSelesai = true;
+            state.sistemRun = false;
+            state.statusHolding = false;
+            state.heater = false;
+          }
+        } else {
+          state.statusHeating = true;
+          state.sisaWaktuDetik = Math.max(1, state.waktuSetMenit) * 60;
+        }
+
+        if (state.heater) {
+          state.suhuAktual = Math.min(100, state.suhuAktual + dtSec * 2.1);
+        } else {
+          state.suhuAktual = Math.max(24.0, state.suhuAktual - dtSec * 0.6);
+        }
+      } else {
+        state.heater = false;
+        state.enableAltivar = false;
+        state.altivarSpeed = 0;
+        state.statusHeating = false;
+        state.suhuAktual = Math.max(24.0, state.suhuAktual - dtSec * 0.45);
+      }
+
+      state.lampMerah = state.faultActive;
+      state.lampHijau = state.safety && state.sistemRun;
+      const blink1Hz = Math.floor(performance.now() / 500) % 2 === 0;
+      state.lampKuning = state.safety && !state.sistemRun && (!state.prosesSelesai || blink1Hz);
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function syncVisualsAndFaceplate(dtSec, now) {
+      const livePct = state.altivarSpeed > 0
+        ? Math.min(100, Math.max(0, (state.altivarSpeed / 27648) * 100))
+        : Math.min(100, Math.max(0, state.speedSetpoint));
+      const pct = state.enableAltivar
+        ? (state.mode === 'live' ? livePct : state.speedSetpoint)
+        : 0;
+
+      const radPerSec = (pct / 100) * 7.5;
+      agitatorGroup.rotation.y += radPerSec * dtSec;
+      couplingGroup.rotation.x += radPerSec * 1.8 * dtSec;
+      motorFanSpin.rotation.x += radPerSec * 2.8 * dtSec;
+
+      if (pct > 0) {
+        rippleDisc.rotation.z -= radPerSec * 0.65 * dtSec;
+        const pulse = 1 + Math.sin(now * 0.015) * 0.012;
+        rippleDisc.scale.set(pulse, pulse, 1);
+      }
+
+      // Smooth Front Inspection Lid Open/Close Animation (%I0.3)
+      const targetLidRot = state.sensorTutup ? 0 : -1.25;
+      lidPivot.rotation.x += (targetLidRot - lidPivot.rotation.x) * 0.14;
+
+      if (state.sensorTutup) {
+        lidSensorLedMat.color.setHex(0x22c55e);
+        lidSensorLedMat.emissive.setHex(0x16a34a);
+      } else {
+        lidSensorLedMat.color.setHex(0xef4444);
+        lidSensorLedMat.emissive.setHex(0xdc2626);
+      }
+
+      for (const btn of panelButtons) {
+        if (btn.userData.pressAnim > 0) {
+          btn.userData.pressAnim = Math.max(0, btn.userData.pressAnim - dtSec * 5.5);
+          btn.position.z = btn.userData.baseZ - Math.sin(btn.userData.pressAnim * Math.PI) * 0.014;
+        } else {
+          btn.position.z = btn.userData.baseZ;
+        }
+      }
+
+      bubbleGroup.visible = state.heater;
+      if (state.heater) {
+        heaterCoilMat.color.setHex(0xea580c);
+        heaterCoilMat.emissive.setHex(0xdc2626);
+        heaterCoilMat.emissiveIntensity = 0.95;
+        heaterGlowLight.intensity = 1.6 + Math.sin(now * 0.01) * 0.25;
+        for (const b of bubbles) {
+          b.position.y += b.userData.speed * dtSec;
+          if (b.position.y > 2.26) b.position.y = 0.65;
+        }
+      } else {
+        heaterCoilMat.color.setHex(0x334155);
+        heaterCoilMat.emissive.setHex(0x000000);
+        heaterCoilMat.emissiveIntensity = 0;
+        heaterGlowLight.intensity = 0;
+      }
+
+      const showSteam = !state.sensorTutup && state.suhuAktual > 48;
+      steamGroup.visible = showSteam;
+      if (showSteam) {
+        for (const s of steamPuffs) {
+          s.position.y += s.userData.speed * dtSec;
+          if (s.position.y > 4.2) s.position.y = 2.45;
+        }
+      }
+
+      lampGreenMat.color.setHex(state.lampHijau ? 0x22c55e : 0x14532d);
+      lampGreenMat.emissive.setHex(state.lampHijau ? 0x16a34a : 0x000000);
+      lampGreenMat.emissiveIntensity = state.lampHijau ? 0.95 : 0;
+
+      lampYellowMat.color.setHex(state.lampKuning ? 0xeab308 : 0x713f12);
+      lampYellowMat.emissive.setHex(state.lampKuning ? 0xca8a04 : 0x000000);
+      lampYellowMat.emissiveIntensity = state.lampKuning ? 0.95 : 0;
+
+      lampRedMat.color.setHex(state.lampMerah ? 0xef4444 : 0x7f1d1d);
+      lampRedMat.emissive.setHex(state.lampMerah ? 0xdc2626 : 0x000000);
+      lampRedMat.emissiveIntensity = state.lampMerah ? 1.0 : 0;
+
+      if (now - lastHmiRedraw > 250) {
+        redraw3dHmiCanvas();
+        lastHmiRedraw = now;
+      }
+
+      const suhuStr = `${state.suhuAktual.toFixed(1)} °C`;
+      const spStr = `${state.suhuSetpoint.toFixed(1)} °C`;
+      const speedPctStr = `${pct.toFixed(1)} %`;
+
+      document.getElementById('valSuhuAkt').textContent = suhuStr;
+      document.getElementById('valSuhuSet').textContent = spStr;
+      document.getElementById('lblSpScale').textContent = `SP: ${spStr}`;
+
+      const rpm = Math.round((pct / 100) * 1500);
+      document.getElementById('valSpeed').textContent = `${Math.round(pct)}% / ${rpm}`;
+      document.getElementById('valSisa').textContent = formatMMSS(state.sisaWaktuDetik);
+
+      document.getElementById('modalPvTemp').textContent = suhuStr;
+      document.getElementById('modalSpTemp').textContent = spStr;
+      document.getElementById('modalSpSpeed').textContent = speedPctStr;
+
+      const fillPct = Math.max(0, Math.min(100, state.suhuAktual));
+      const spPct = Math.max(0, Math.min(100, state.suhuSetpoint));
+      const barFill = document.getElementById('tempBarFill');
+      barFill.style.width = `${fillPct}%`;
+      barFill.className = `bar-fill ${state.statusHolding ? 'holding' : (state.heater ? 'heating' : '')}`;
+      document.getElementById('tempBarSp').style.left = `${spPct}%`;
+
+      const isStandby = state.safety && !state.sistemRun && !state.prosesSelesai;
+      document.getElementById('seqStby').className = `seq-step ${isStandby ? 'active-stby' : ''}`;
+      document.getElementById('seqHeat').className = `seq-step ${state.statusHeating ? 'active-heat' : ''}`;
+      document.getElementById('seqHold').className = `seq-step ${state.statusHolding ? 'active-hold' : ''}`;
+      document.getElementById('seqDone').className = `seq-step ${state.prosesSelesai ? 'active-done' : ''}`;
+
+      document.getElementById('ledSafety').className = `led ${state.safety ? 'g' : 'r'}`;
+      document.getElementById('ledFault').className = `led ${state.faultActive ? 'r' : ''}`;
+      document.getElementById('ledRun').className = `led ${state.sistemRun ? 'g' : ''}`;
+      document.getElementById('ledHeater').className = `led ${state.heater ? 'a' : ''}`;
+      document.getElementById('ledAltivar').className = `led ${state.enableAltivar ? 'g' : ''}`;
+      document.getElementById('ledCover').className = `led ${state.sensorTutup ? 'g' : 'r'}`;
+      document.getElementById('ledEmg').className = `led ${state.emgBtn ? 'g' : 'r'}`;
+      document.getElementById('ledG').className = `led ${state.lampHijau ? 'g' : ''}`;
+      document.getElementById('ledY').className = `led ${state.lampKuning ? 'y' : ''}`;
+      document.getElementById('ledR').className = `led ${state.lampMerah ? 'r' : ''}`;
+
+      document.getElementById('clockText').textContent = new Date().toTimeString().split(' ')[0];
+    }
+
+    redraw3dHmiCanvas();
+
+    let lastFrame = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dtSec = Math.min(0.1, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      stepSimulation(dtSec);
+      syncVisualsAndFaceplate(dtSec, now);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    animate(performance.now());
+  </script>
+</body>
+</html>

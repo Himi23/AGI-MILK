@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AGI-MILK: alat pasteurisasi susu otomatis berbasis PLC Siemens S7-1500, inverter Altivar ATV12, HMI Omron, dan SCADA 3D. Dokumentasi, wiring, program ladder, dan simulasi interaktif.">
+<title>AGI-MILK | Agitator Susu Otomatis</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="#home">AGI<span>-MILK</span><small>SISTEM MANUFAKTUR TERPADU</small></a>
+    <button class="btn menu" id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+    <nav id="nav">
+      <a href="#overview">Proyek</a><a href="#proses">Proses</a><a href="#arsitektur">Arsitektur</a><a href="#wiring">Wiring</a><a href="#io">I/O PLC</a><a href="#plc">Program PLC</a><a href="#drive">Inverter</a><a href="#demo">Simulasi</a><a href="#hmi">HMI &amp; SCADA</a><a href="#docs">Dokumen</a><a href="#team">Tim</a>
+    </nav>
+    <button class="btn blue" id="present">Mode presentasi</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Pasteurisasi susu otomatis · PLC S7-1500</p>
+      <h1>AGI<span>-MILK</span><br>Agitator Susu Otomatis</h1>
+      <p>Alat pasteurisasi susu batch yang memanaskan susu sampai suhu target, menahannya selama waktu yang diatur, dan mengaduknya dengan motor 3 fasa lewat inverter. Dikendalikan PLC Siemens S7-1500 dan dipantau dari HMI Omron serta SCADA 3D.</p>
+      <div class="actions"><a class="btn primary" href="#overview">Lihat proyek</a><a class="btn" href="#demo">Coba simulasi</a><a class="btn" href="#docs">Unduh dokumen</a></div>
+    </div>
+    <figure>
+      <img src="assets/images/prototipe.jpg" alt="Prototipe alat AGI-MILK: panel PLC, inverter, motor pengaduk, dan wadah susu">
+      <figcaption>Prototipe AGI-MILK: panel kendali, motor pengaduk, dan wadah susu dengan PT-100 dan heater.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="stats"><div class="wrap">
+  <div class="stat"><b>10</b><small>network ladder pada OB1</small></div>
+  <div class="stat"><b>30–95 °C</b><small>rentang setting suhu</small></div>
+  <div class="stat"><b>4–20 mA</b><small>referensi kecepatan ke inverter</small></div>
+  <div class="stat"><b>3</b><small>antarmuka: PLC, HMI, SCADA 3D</small></div>
+</div></div>
+
+<!-- 1 -->
+<section id="overview"><div class="wrap">
+  <span class="num">01 — GAMBARAN UMUM</span>
+  <h2>Mengapa AGI-MILK dibuat</h2>
+  <p class="lead">Pasteurisasi skala kecil umumnya masih manual. Hasilnya sulit konsisten dan sulit dijamin mutunya.</p>
+  <div class="grid">
+    <div class="panel"><h3>Masalah</h3><ul><li>Operator memanaskan, membaca termometer, dan mengaduk dengan tangan.</li><li>Suhu tidak konsisten; susu dapat gosong di dasar wadah.</li><li>Waktu penahanan tidak terukur.</li></ul></div>
+    <div class="panel"><h3>Solusi</h3><ul><li>PLC S7-1500 membaca PT-100 dan mengatur heater 220 VAC lewat relay.</li><li>Kontrol on-off dengan selisih (histeresis) 1,5 °C.</li><li>Inverter ATV12 mengatur kecepatan pengaduk motor 3 fasa.</li></ul></div>
+    <div class="panel dark"><h3>Tujuan</h3><ul><li>Menjaga suhu pada target dan menahannya dengan timer.</li><li>Setting suhu, kecepatan, dan lama proses dari HMI atau SCADA.</li><li>Interlock emergency stop dan sensor tutup.</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:18px">Batasan: prototipe batch satu wadah; proses yang diotomasi hanya pemanasan, penahanan, dan pengadukan (tanpa pendinginan dan pengemasan); tidak ada uji mikrobiologi.</p>
+</div></section>
+
+<!-- 2 -->
+<section class="soft" id="proses"><div class="wrap">
+  <span class="num">02 — PROSES</span>
+  <h2>Metode pasteurisasi dan alur kerja</h2>
+  <p class="lead">Metode ditentukan oleh setting suhu dan waktu di HMI/SCADA. Alat berupa wadah terbuka dengan pemanas dan pengaduk, sehingga HTST (butuh heat exchanger) tidak diterapkan.</p>
+  <div class="two">
+    <div class="panel table-scroll"><h3>Metode pasteurisasi susu</h3>
+      <table class="pins"><thead><tr><th>Metode</th><th>Suhu</th><th>Waktu</th></tr></thead><tbody>
+      <tr><td>LTLT (Low Temperature Long Time)</td><td>63–65 °C</td><td>30 menit</td></tr>
+      <tr><td>HTST</td><td>≥ 76 °C</td><td>15–16 detik</td></tr>
+      <tr><td>Pasteurisasi lama</td><td>62–65 °C</td><td>½–1 jam</td></tr>
+      <tr><td>Pasteurisasi singkat</td><td>85–95 °C</td><td>1–2 menit</td></tr>
+      <tr><td>UHT</td><td>≈ 81 °C</td><td>± ½ jam</td></tr></tbody></table>
+      <p class="note" style="margin-top:10px">Ringkasan dari tabel 2.1 laporan.</p>
+    </div>
+    <figure><img class="zoom" src="assets/images/state-machine.webp" alt="State machine proses AGI-MILK" data-cap="State machine proses AGI-MILK"><figcaption>State machine: siap → heating → holding → selesai, dengan jalur fault. Klik gambar untuk memperbesar.</figcaption></figure>
+  </div>
+  <div class="grid g4" style="margin-top:22px">
+    <div class="panel"><span class="num">HEATING</span><p>Start hanya diterima bila emergency stop dan tutup aman. Heater ON, pengaduk berjalan, lampu hijau.</p></div>
+    <div class="panel"><span class="num">HOLDING</span><p>Suhu ≥ target: timer TON menghitung lama proses; heater menyala-mati menjaga suhu.</p></div>
+    <div class="panel"><span class="num">SELESAI</span><p>Timer habis: heater dan motor mati, lampu kuning berkedip 1 Hz.</p></div>
+    <div class="panel"><span class="num">FAULT</span><p>Emergency stop atau tutup terbuka: semua keluaran mati, lampu merah menyala.</p></div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section id="arsitektur"><div class="wrap">
+  <span class="num">03 — ARSITEKTUR SISTEM</span>
+  <h2>Input, proses, output, dan jaringan</h2>
+  <div class="flow">
+    <div class="panel"><span class="num">INPUT</span><p>PT-100 (suhu), photoelectric (tutup), emergency stop NC, tombol Start dan Stop NO.</p></div><div class="arrow">→</div>
+    <div class="panel dark"><span class="num">PROSES</span><p>PLC S7-1500 CPU 1513-1 PN menjalankan 10 network ladder: interlock, suhu, start/stop, fase, timer, heater, kecepatan, lampu.</p></div><div class="arrow">→</div>
+    <div class="panel"><span class="num">OUTPUT</span><p>Relay K1 ke heater 220 VAC, inverter (LI1 dan AI1 arus), tiga lampu indikator.</p></div>
+  </div>
+  <figure><img class="zoom" src="assets/images/blok-diagram.webp" alt="Blok diagram sistem AGI-MILK" data-cap="Blok diagram sistem AGI-MILK"><figcaption>Blok diagram sistem. HMI dan SCADA terhubung ke PLC lewat router.</figcaption></figure>
+
+  <h3 style="margin-top:34px">Perangkat utama pada panel</h3>
+  <div class="grid g4">
+    <div class="panel device"><img src="assets/images/foto-plc.webp" alt="PLC S7-1500" loading="lazy"><div><h3>PLC S7-1500</h3><p>CPU 1513-1 PN; bekerja berulang: baca input, jalankan program, atur output. Memberi 24 VDC ke beban.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-inverter.webp" alt="Inverter ATV12" loading="lazy"><div><h3>Inverter Altivar ATV12</h3><p>1,5 kW, 1 fasa 200–240 V. Mengatur frekuensi motor dari referensi 4–20 mA.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-motor.webp" alt="Motor 3 fasa" loading="lazy"><div><h3>Motor 3 fasa</h3><p>Penggerak pengaduk. Kecepatan sinkron n = 120·f/p.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-hmi.webp" alt="HMI NB10W" loading="lazy"><div><h3>HMI Omron NB10W</h3><p>Layar sentuh 10,1 inci, Ethernet. Setting dan monitoring lokal.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-router.webp" alt="Router TP-Link" loading="lazy"><div><h3>TP-Link Router</h3><p>Switch Ethernet dan Wi-Fi yang menghubungkan PLC, HMI, dan komputer SCADA.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-pt100.webp" alt="PT-100 dan heater" loading="lazy"><div><h3>PT-100 dan heater</h3><p>RTD platina 100 Ω pada 0 °C; heater 220 VAC disaklar relay K1.</p></div></div>
+    <div class="panel device"><img src="assets/images/foto-lampu.webp" alt="Lampu dan tombol" loading="lazy"><div><h3>Lampu dan tombol</h3><p>Lampu hijau/kuning/merah, tombol Start, Stop, dan emergency stop.</p></div></div>
+    <div class="panel dark"><span class="num">JARINGAN</span><p>Subnet 192.168.0.x: PLC .1, router .3, komputer SCADA .4, HMI .6. PLC dan HMI lewat kabel, SCADA lewat Wi-Fi.</p></div>
+  </div>
+  <figure style="margin-top:24px;max-width:760px"><img class="zoom" src="assets/images/jaringan.webp" alt="Diagram jaringan" data-cap="Diagram jaringan PLC, HMI, router, dan SCADA" loading="lazy"><figcaption>Diagram jaringan komunikasi.</figcaption></figure>
+</div></section>
+
+<!-- 4 -->
+<section class="soft" id="wiring"><div class="wrap">
+  <span class="num">04 — WIRING</span>
+  <h2>Distribusi daya dan wiring per komponen</h2>
+  <p class="lead">220 VAC masuk ke catu daya PLC; 24 VDC diambil dari terminal L+ dan M PLC. Tidak ada MCB atau PSU terpisah. Pilih komponen untuk melihat wiring dan konfigurasi pinnya.</p>
+  <figure><img class="zoom" src="assets/images/wiring-keseluruhan.webp" alt="Wiring diagram keseluruhan" data-cap="Wiring diagram AGI-MILK (keseluruhan)" style="max-height:560px;margin:auto"><figcaption>Wiring keseluruhan. Klik untuk memperbesar.</figcaption></figure>
+  <div class="tabs" id="wtabs" role="tablist" aria-label="Wiring per komponen"></div>
+  <div class="tabview" id="wview"></div>
+</div></section>
+
+<!-- 5 -->
+<section id="io"><div class="wrap">
+  <span class="num">05 — KONFIGURASI I/O PLC</span>
+  <h2>Tag PLC dan pengaturan modul di TIA Portal</h2>
+  <p class="lead">Alamat pada program berasal dari penempatan modul di Device view. Gambar pengaturan di bawah adalah ilustrasi yang meniru Properties TIA Portal; nama tag dan alamat mengikuti tabel PLC tags proyek.</p>
+  <div class="two">
+    <div class="panel table-scroll"><h3>Tag I/O dan memori</h3>
+      <table class="pins"><thead><tr><th>Tag</th><th>Tipe</th><th>Alamat</th><th>Fungsi</th></tr></thead><tbody>
+      <tr><td>Emg_Btn</td><td>Bool</td><td>%I0.0</td><td>Emergency stop NC, 1 = aman</td></tr>
+      <tr><td>Btn_stop</td><td>Bool</td><td>%I0.1</td><td>Tombol Stop (NO)</td></tr>
+      <tr><td>Btn_Start</td><td>Bool</td><td>%I0.2</td><td>Tombol Start (NO)</td></tr>
+      <tr><td>Sensor_tutup</td><td>Bool</td><td>%I0.3</td><td>Photoelectric, 1 = tutup terpasang</td></tr>
+      <tr><td>Pt100_Raw</td><td>Int</td><td>%IW2</td><td>PT-100 via modul RTD, 0,1 °C</td></tr>
+      <tr><td>Lamp_Hijau</td><td>Bool</td><td>%Q0.0</td><td>Lampu proses berjalan</td></tr>
+      <tr><td>Lamp_Kuning</td><td>Bool</td><td>%Q0.1</td><td>Lampu siap / selesai (kedip)</td></tr>
+      <tr><td>Lamp_Merah</td><td>Bool</td><td>%Q0.2</td><td>Lampu fault</td></tr>
+      <tr><td>Heater</td><td>Bool</td><td>%Q0.3</td><td>Kumparan relay K1</td></tr>
+      <tr><td>Enable_Altivar</td><td>Bool</td><td>%Q0.4</td><td>LI1 inverter (RUN)</td></tr>
+      <tr><td>Altivar_Speed</td><td>Int</td><td>%QW2</td><td>AI1 inverter (4–20 mA ↔ 0–27648)</td></tr>
+      <tr><td>Clock_1Hz</td><td>Bool</td><td>%M0.5</td><td>Clock memory 1 Hz</td></tr>
+      <tr><td>Safety / Fault_active</td><td>Bool</td><td>%M10.0 / %M10.1</td><td>Interlock aman / kondisi fault</td></tr>
+      <tr><td>Sistem_run / Heater_Cmd</td><td>Bool</td><td>%M10.2 / %M10.3</td><td>Proses berjalan / perintah heater</td></tr></tbody></table>
+    </div>
+    <div class="panel"><h3>Data block DB_Proses (DB1)</h3>
+      <p class="note">Akses blok tidak dioptimalkan, PUT/GET diizinkan; dipakai bersama oleh HMI dan SCADA.</p>
+      <table class="pins"><thead><tr><th>Variabel</th><th>Alamat</th><th>Arah</th></tr></thead><tbody>
+      <tr><td>HMI_START / HMI_STOP</td><td>DBX0.0 / DBX0.1</td><td>HMI/SCADA → PLC</td></tr>
+      <tr><td>Suhu_Setpoint (Real)</td><td>DBD2</td><td>HMI/SCADA → PLC</td></tr>
+      <tr><td>Suhu_Aktual (Real)</td><td>DBD6</td><td>PLC → HMI/SCADA</td></tr>
+      <tr><td>Speed_Setpoint (Real)</td><td>DBD10</td><td>HMI/SCADA → PLC</td></tr>
+      <tr><td>Waktu_Set_Menit (DInt)</td><td>DBD14</td><td>HMI/SCADA → PLC</td></tr>
+      <tr><td>Sisa_waktu_Detik (DInt)</td><td>DBD18</td><td>PLC → HMI/SCADA</td></tr>
+      <tr><td>Status Heating/Holding/Selesai</td><td>DBX22.0–22.2</td><td>PLC → HMI/SCADA</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <figure><img class="zoom" src="assets/images/tia-di.webp" alt="Konfigurasi modul DI" data-cap="DI 24 VDC: Start address 0, Input delay 3,2 ms" loading="lazy"><figcaption><b>DI 24 VDC (%I0.0–%I0.3):</b> Start address 0; Input delay 3,2 ms menyaring pantulan kontak tombol.</figcaption></figure>
+    <figure><img class="zoom" src="assets/images/tia-dq.webp" alt="Konfigurasi modul DQ" data-cap="DQ 24 VDC: Reaction to CPU STOP = Turn off" loading="lazy"><figcaption><b>DQ 24 VDC (%Q0.0–%Q0.4):</b> saat CPU STOP semua keluaran dimatikan agar heater, motor, dan lampu aman.</figcaption></figure>
+    <figure><img class="zoom" src="assets/images/tia-ai.webp" alt="Konfigurasi modul AI RTD" data-cap="AI RTD: Pt100 standar, Celsius" loading="lazy"><figcaption><b>AI RTD (%IW2):</b> Start address 2; Pt100 standar, Celsius sehingga nilai dalam 0,1 °C; kabel putus terbaca 32767.</figcaption></figure>
+    <figure><img class="zoom" src="assets/images/tia-aq.webp" alt="Konfigurasi modul AQ arus" data-cap="AQ: Current 4–20 mA" loading="lazy"><figcaption><b>AQ arus (%QW2):</b> Start address 2; Current 4–20 mA untuk nilai 0–27648; saat CPU STOP keluar 4 mA.</figcaption></figure>
+  </div>
+  <div class="panel dark" style="margin-top:22px"><h3>Pengaturan CPU</h3><div class="tagrow"><span class="tag gold">IP 192.168.0.1 / 255.255.255.0</span><span class="tag gold">PUT/GET diizinkan</span><span class="tag gold">DB1: Optimized block access mati</span><span class="tag gold">Clock memory byte MB0 aktif</span></div></div>
+</div></section>
+
+<!-- 6 -->
+<section class="soft" id="plc"><div class="wrap">
+  <span class="num">06 — LOGIKA KENDALI PLC</span>
+  <h2>Alur program OB1 dan algoritma tiap network</h2>
+  <p class="lead">Program ladder pada Main [OB1] terdiri atas 10 network. Pilih network untuk melihat gambar ladder dan algoritmanya.</p>
+  <figure><img class="zoom" src="assets/images/flowchart.webp" alt="Flowchart program PLC OB1" data-cap="Flowchart program PLC (OB1)" style="margin:auto;max-width:980px"><figcaption>Flowchart OB1: interlock Safety → suhu → fase heating/holding → heater dan motor → timer selesai.</figcaption></figure>
+  <div class="tabs" id="ntabs" role="tablist" aria-label="Network ladder"></div>
+  <div class="netbox" id="nview"></div>
+</div></section>
+
+<!-- 7 -->
+<section id="drive"><div class="wrap">
+  <span class="num">07 — PENGGERAK PENGADUK</span>
+  <h2>Inverter ATV12 dan referensi analog arus</h2>
+  <p class="lead">Modul AQ PLC mengeluarkan arus 4–20 mA ke masukan AI1 inverter. LI1 menjadi perintah jalan (mode trigger), dan perintah serta referensi diambil dari terminal (mode remote).</p>
+  <div class="steps">
+    <div class="panel"><h3>drC-: motor</h3><p>nPr (daya label motor, bukan 1,5 kW), UnS, nCr, nSP, COS, FrS = bFr = 50 Hz, tUn opsional.</p></div>
+    <div class="panel"><h3>I-O-: terminal</h3><p>tCC = 2C, tCt = LEL, AI1t = 0A (mode arus), CrL1 = 4 mA, CrH1 = 20 mA.</p></div>
+    <div class="panel"><h3>CtL- dan SEt-</h3><p>Fr1 = AI1, Cd1 = tEr (remote). ACC = dEC = 3 s, LSP 0 Hz, HSP 50 Hz, ItH = arus nameplate.</p></div>
+  </div>
+  <p class="note" style="margin-top:12px">Jalur menu: ENT → ConF → FULL → drC- / I-O- / CtL- / SEt-. Saklar logika ATV12 = SRC. Nama menu perlu dicocokkan pada unit.</p>
+  <figure style="margin:22px 0"><img class="zoom" src="assets/images/w-inverter.webp" alt="Wiring PLC inverter motor" data-cap="Wiring PLC, inverter ATV12, dan motor" style="max-width:880px;margin:auto"><figcaption>Q0.4 → LI1 (RUN) · QI0 → AI1 (4–20 mA) · M0 → COM.</figcaption></figure>
+
+  <div class="sim" id="invsim">
+    <h3>Simulasi referensi kecepatan</h3>
+    <div class="controls">
+      <div><label for="sp">Speed_Setpoint (%)</label><input id="sp" type="range" min="0" max="100" value="50"><span class="val" id="spv">50 %</span></div>
+      <div><label for="poles">Jumlah kutub motor</label><select id="poles"><option value="2">2 kutub</option><option value="4" selected>4 kutub</option><option value="6">6 kutub</option></select></div>
+      <div><label for="hsp">HSP (Hz)</label><input id="hsp" type="range" min="20" max="60" value="50"><span class="val" id="hspv">50 Hz</span></div>
+      <div><label>Perintah RUN (%Q0.4)</label><button class="btn blue" id="run" aria-pressed="true">RUN: ON</button></div>
+    </div>
+    <div class="readouts">
+      <div><small>%QW2</small><b id="o-qw">0</b></div><div><small>Arus AI1</small><b id="o-ma">4,0 mA</b></div><div><small>Frekuensi</small><b id="o-hz">0 Hz</b></div><div><small>Kecepatan sinkron</small><b id="o-rpm">0 rpm</b></div>
+    </div>
+    <div class="bar"><i id="o-bar"></i></div>
+    <div class="two" style="align-items:center;margin-top:10px"><div class="formula">I = 4 + 16 × <b>%QW2</b> / 27648 mA<br>f = LSP + (I − 4)/16 × (HSP − LSP)<br>n = 120 × f / p</div><div><div class="motor" id="motor"></div><p class="note" style="text-align:center;margin-top:8px">Putaran motor (animasi, tidak berskala)</p></div></div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="soft" id="demo"><div class="wrap">
+  <span class="num">08 — SIMULASI</span>
+  <h2>Simulasi proses pasteurisasi</h2>
+  <p class="lead">Simulasi ini menjalankan logika yang sama dengan network ladder: interlock Safety, penguncian Sistem_run, fase heating dan holding, histeresis heater, timer TON, dan lampu. Model termalnya sederhana dan dipercepat; hanya untuk memperagakan logika, bukan dinamika termal susu sebenarnya.</p>
+  <div class="sim">
+    <div class="controls">
+      <div><label for="s-sp">Target suhu (°C)</label><input id="s-sp" type="range" min="30" max="95" value="63"><span class="val" id="s-spv">63 °C</span></div>
+      <div><label for="s-t">Lama penahanan (menit)</label><input id="s-t" type="range" min="1" max="10" value="2"><span class="val" id="s-tv">2 menit</span></div>
+      <div><label for="s-sd">Kecepatan pengaduk (%)</label><input id="s-sd" type="range" min="0" max="100" value="60"><span class="val" id="s-sdv">60 %</span></div>
+      <div><label>Masukan fisik</label><div class="sw"><input type="checkbox" id="s-emg" checked> <label for="s-emg" style="margin:0">Emergency stop tidak ditekan</label></div><div class="sw"><input type="checkbox" id="s-lid" checked> <label for="s-lid" style="margin:0">Tutup terpasang</label></div></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="b-start">Start</button><button class="btn" id="b-stop">Stop</button><button class="btn" id="b-reset">Reset suhu</button></div>
+    <div class="statusline"><span class="pill" id="p-phase">STANDBY</span><span class="pill" id="p-heater">HEATER OFF</span><span class="pill" id="p-safe">SAFETY OK</span><div class="lamps" aria-label="Lampu indikator"><i class="lamp g" id="l-g"></i><i class="lamp y" id="l-y"></i><i class="lamp r" id="l-r"></i></div></div>
+    <div class="readouts">
+      <div><small>Suhu_Aktual</small><b id="r-t">28,0 °C</b></div><div><small>Sisa waktu</small><b id="r-rem">00:00</b></div><div><small>Altivar_Speed (%QW2)</small><b id="r-qw">0</b></div><div><small>Status</small><b id="r-st" style="font-size:15px">–</b></div>
+    </div>
+    <canvas id="chart" width="1000" height="230" aria-label="Grafik suhu terhadap waktu"></canvas>
+    <p class="note" style="margin-top:8px">Garis kuning: target suhu; pita: batas bawah histeresis (target − 1,5 °C); latar oranye: heater menyala. Coba tekan emergency stop atau buka tutup saat proses berjalan.</p>
+  </div>
+
+  <div class="sim" style="margin-top:20px">
+    <h3>Sinyal PT-100 ke Suhu_Aktual</h3>
+    <div class="controls"><div><label for="p-t">Suhu susu (°C)</label><input id="p-t" type="range" min="0" max="120" value="72"><span class="val" id="p-tv">72 °C</span></div></div>
+    <div class="readouts"><div><small>R PT-100</small><b id="p-r">127,8 Ω</b></div><div><small>%IW2 (Pt100_Raw)</small><b id="p-iw">720</b></div><div><small>Suhu_Aktual</small><b id="p-ta">72,0 °C</b></div></div>
+    <div class="formula">R ≈ 100 × (1 + 0,00385 × T)   ·   %IW2 = T × 10   ·   Suhu_Aktual = %IW2 / 10,0</div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section id="hmi"><div class="wrap">
+  <span class="num">09 — HMI DAN SCADA</span>
+  <h2>Antarmuka operator</h2>
+  <p class="lead">HMI Omron NB10W dan SCADA 3D membaca dan menulis alamat DB1 yang sama, sehingga satu perubahan setpoint terlihat pada keduanya.</p>
+  <div class="grid">
+    <figure><img class="zoom" src="assets/images/hmi-operasi.webp" alt="Halaman Operasi" data-cap="HMI: halaman Operasi" loading="lazy"><figcaption><b>Operasi:</b> suhu, target, kecepatan, sisa waktu, lampu fase, Start dan Stop.</figcaption></figure>
+    <figure><img class="zoom" src="assets/images/hmi-setting.webp" alt="Halaman Setting" data-cap="HMI: halaman Setting" loading="lazy"><figcaption><b>Setting:</b> target suhu 30–95 °C, kecepatan 0–100 %, lama 1–120 menit.</figcaption></figure>
+    <figure><img class="zoom" src="assets/images/hmi-io.webp" alt="Halaman I/O dan Alarm" data-cap="HMI: halaman I/O dan Alarm" loading="lazy"><figcaption><b>I/O dan Alarm:</b> status interlock dan keluaran.</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:30px">
+    <div>
+      <h3>Setup HMI</h3>
+      <ol>
+        <li>NB-Designer → klik dua kali NB10W-TW01B → HMI Attribute: IP 192.168.0.6, mask 255.255.255.0, gateway 192.168.0.3.</li>
+        <li>Tambah perangkat PLC Siemens S7-1500 (Ethernet): IP 192.168.0.1, port 102, rack 0, slot 1.</li>
+        <li>Hubungkan objek ke alamat DB1; tombol Start/Stop aktif hanya selama ditekan.</li>
+        <li>Offline simulation, lalu Download via USB atau Ethernet.</li>
+      </ol>
+      <figure><img class="zoom" src="assets/images/alur-data.webp" alt="Alur data HMI SCADA PLC" data-cap="Alur data HMI, SCADA, dan PLC melalui DB1" loading="lazy"><figcaption>Alur data HMI, SCADA, dan PLC melalui DB_Proses (DB1).</figcaption></figure>
+    </div>
+    <div>
+      <h3>SCADA 3D (Three.js)</h3>
+      <figure><img class="zoom" src="assets/images/scada-3d.webp" alt="SCADA 3D" data-cap="SCADA 3D WinCC 3D Runtime PU-101" loading="lazy"><figcaption>Adegan 3D dibangun dengan Three.js 0.160; objek bergerak sesuai tag PLC.</figcaption></figure>
+      <p style="margin-top:12px">Halaman web berbicara dengan PLC lewat <b>bridge Node.js</b> (nodes7 ke PLC port 102, WebSocket port 8080), karena peramban tidak dapat memakai protokol S7 secara langsung.</p>
+      <div class="actions"><a class="btn primary" href="scada/index.html" target="_blank" rel="noopener">Buka SCADA 3D (simulator lokal)</a><a class="btn" href="assets/docs/SCADA_AGI-MILK.zip" download>Unduh paket bridge</a></div>
+      <p class="note" style="margin-top:10px">Pada halaman SCADA pilih <b>LOCAL SIMULATOR</b> untuk mencoba tanpa PLC (butuh internet untuk memuat Three.js). Mode LIVE PLC memerlukan bridge dan PLC.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 -->
+<section class="soft" id="docs"><div class="wrap">
+  <span class="num">10 — DOKUMENTASI TEKNIS</span>
+  <h2>Unduh laporan dan presentasi</h2>
+  <div class="grid">
+    <div class="panel"><h3>Laporan proyek</h3><p>Laporan lengkap: kajian pustaka, desain sistem, wiring, konfigurasi, program PLC, HMI, dan SCADA.</p><a class="btn blue" href="assets/docs/Laporan-AGI-MILK.pdf" download>Unduh PDF</a></div>
+    <div class="panel"><h3>Presentasi</h3><p>Slide presentasi proyek dengan template PENS, termasuk algoritma tiap network ladder.</p><a class="btn blue" href="assets/docs/Presentasi-AGI-MILK.pptx" download>Unduh PPTX</a></div>
+    <div class="panel"><h3>Paket SCADA</h3><p>bridge.js, halaman SCADA 3D, dan peluncur start.bat siap dijalankan (perlu Node.js).</p><a class="btn blue" href="assets/docs/SCADA_AGI-MILK.zip" download>Unduh ZIP</a></div>
+  </div>
+</div></section>
+
+<!-- 11 -->
+<section id="team"><div class="wrap">
+  <span class="num">11 — TIM PELAKSANA</span>
+  <h2>Tim AGI-MILK</h2>
+  <p class="lead">Mata kuliah Sistem Manufaktur Terpadu, Program Studi Sarjana Terapan Teknik Elektronika, Departemen Teknik Elektro, Politeknik Elektronika Negeri Surabaya.</p>
+  <div class="panel" style="margin-bottom:16px"><span class="num">DOSEN PENGAMPU</span><b>Taufiqurrahman, S.ST., M.T.</b><br><small class="note">NIP. 198309202008121001</small></div>
+  <div class="team">
+    <div class="panel person"><div class="av">MT</div><b>M. Taufiqurrohman</b><small>2123600003</small></div>
+    <div class="panel person"><div class="av">BJ</div><b>Brian Rahmat Jogi</b><small>2123600017</small></div>
+    <div class="panel person"><div class="av">HH</div><b>M. Hilmi Haidar Yahya</b><small>2123600022</small></div>
+    <div class="panel person"><div class="av">AT</div><b>M. Alwan Taufiiqul H.</b><small>2123600024</small></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div>AGI-MILK · Agitator Susu Otomatis · PENS 2026</div><div><a href="#home">Kembali ke atas ↑</a></div></div></footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Gambar diperbesar"><img alt=""><p></p></div>
+<div id="pctl"><button id="pprev" aria-label="Bagian sebelumnya">←</button><span id="pcount">1 / 1</span><button id="pnext" aria-label="Bagian berikutnya">→</button><button id="pexit">Keluar presentasi</button></div>
+</body>
+</html>
