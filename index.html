@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AGI-MILK: alat pasteurisasi susu otomatis berbasis PLC Siemens S7-1500, inverter Altivar ATV12, HMI Omron, dan SCADA 3D. Dokumentasi, wiring, program ladder, dan simulasi interaktif.">
 <title>AGI-MILK | Agitator Susu Otomatis</title>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<script defer src="js/app.js?v=6"></script>
+<script defer src="js/app.js?v=7"></script>
 </head>
 <body>
 <header>
@@ -286,6 +286,234 @@
       <p style="margin-top:12px">Halaman web berbicara dengan PLC lewat <b>bridge Node.js</b> (nodes7 ke PLC port 102, WebSocket port 8080), karena peramban tidak dapat memakai protokol S7 secara langsung.</p>
       <div class="actions"><a class="btn primary" href="scada/index.html" target="_blank" rel="noopener">Buka SCADA 3D (simulator lokal)</a><a class="btn" href="assets/docs/SCADA_AGI-MILK.zip" download>Unduh paket bridge</a></div>
       <p class="note" style="margin-top:10px">Pada halaman SCADA pilih <b>LOCAL SIMULATOR</b> untuk mencoba tanpa PLC (butuh internet untuk memuat Three.js). Mode LIVE PLC memerlukan bridge dan PLC.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:46px">Program SCADA: protokol dan cara kerja</h3>
+  <p class="note" style="margin-bottom:14px">Pilih topik untuk penjelasan lebih dalam tentang program SCADA: lapisan protokol, protokol S7, pemetaan alamat, bridge Node.js, pesan WebSocket, halaman web, dan pemecahan masalah.</p>
+  <div class="tabs" id="ptabs" role="tablist" aria-label="Topik program SCADA">
+    <button class="tab" type="button" role="tab" data-p="stack" aria-selected="true">Lapisan protokol</button>
+    <button class="tab" type="button" role="tab" data-p="seq" aria-selected="false">Urutan pesan</button>
+    <button class="tab" type="button" role="tab" data-p="s7" aria-selected="false">Protokol S7</button>
+    <button class="tab" type="button" role="tab" data-p="map" aria-selected="false">Pemetaan alamat</button>
+    <button class="tab" type="button" role="tab" data-p="bridge" aria-selected="false">Bridge Node.js</button>
+    <button class="tab" type="button" role="tab" data-p="json" aria-selected="false">Pesan WebSocket</button>
+    <button class="tab" type="button" role="tab" data-p="web" aria-selected="false">Halaman web</button>
+    <button class="tab" type="button" role="tab" data-p="fix" aria-selected="false">Pemecahan masalah</button>
+  </div>
+
+  <div class="proto" data-p="stack">
+    <div class="two">
+      <div class="panel"><h3>Mengapa butuh bridge?</h3>
+        <p>PLC S7-1500 berbicara <b>S7 communication</b> (ISO-on-TCP), sedangkan peramban web hanya dapat memakai HTTP dan WebSocket. Peramban tidak bisa membuka koneksi TCP mentah ke port 102 PLC. Karena itu dipasang <b>bridge Node.js</b> di komputer SCADA yang berperan ganda: klien S7 di sisi PLC, dan server WebSocket di sisi peramban.</p>
+        <table class="pins"><thead><tr><th>Port</th><th>Protokol</th><th>Peran</th></tr></thead><tbody>
+          <tr><td class="ipc">3000</td><td>HTTP</td><td>Menyajikan halaman SCADA dan Three.js</td></tr>
+          <tr><td class="ipc">8080</td><td>WebSocket (JSON)</td><td>Bridge ⇄ halaman web (telemetri dan perintah)</td></tr>
+          <tr><td class="ipc">102</td><td>S7 communication (ISO-on-TCP)</td><td>Bridge ⇄ PLC 192.168.0.1</td></tr></tbody></table>
+      </div>
+      <figure>
+        <svg class="stack" viewBox="0 0 560 360" role="img" aria-label="Lapisan protokol dari peramban ke PLC">
+          <rect class="sb web" x="8" y="20" width="132" height="320" rx="12"/><text class="sh" x="74" y="46" text-anchor="middle">Peramban</text>
+          <text class="ss" x="74" y="70" text-anchor="middle">Halaman SCADA</text><text class="ss" x="74" y="88" text-anchor="middle">Three.js 0.160</text>
+          <rect class="sb br" x="214" y="20" width="132" height="320" rx="12"/><text class="sh" x="280" y="46" text-anchor="middle">Bridge Node.js</text>
+          <text class="ss" x="280" y="70" text-anchor="middle">ws (server)</text><text class="ss" x="280" y="88" text-anchor="middle">nodes7 (klien S7)</text><text class="ss" x="280" y="106" text-anchor="middle">http (statik)</text>
+          <rect class="sb plc" x="420" y="20" width="132" height="320" rx="12"/><text class="sh" x="486" y="46" text-anchor="middle">PLC S7-1500</text>
+          <text class="ss" x="486" y="70" text-anchor="middle">CPU 1513-1 PN</text><text class="ss" x="486" y="88" text-anchor="middle">DB1, I, Q, M</text>
+          <g class="ln"><path d="M140 150 H214"/><path d="M346 150 H420"/></g>
+          <text class="lb" x="177" y="138" text-anchor="middle">WebSocket</text><text class="lb" x="177" y="172" text-anchor="middle">:8080</text>
+          <text class="lb" x="383" y="138" text-anchor="middle">S7comm</text><text class="lb" x="383" y="172" text-anchor="middle">:102</text>
+          <rect class="lay" x="18" y="196" width="112" height="26" rx="6"/><text class="ls" x="74" y="214" text-anchor="middle">JSON</text>
+          <rect class="lay" x="18" y="228" width="112" height="26" rx="6"/><text class="ls" x="74" y="246" text-anchor="middle">WebSocket</text>
+          <rect class="lay" x="18" y="260" width="112" height="26" rx="6"/><text class="ls" x="74" y="278" text-anchor="middle">TCP / IP</text>
+          <rect class="lay" x="430" y="196" width="112" height="26" rx="6"/><text class="ls" x="486" y="214" text-anchor="middle">S7 PDU</text>
+          <rect class="lay" x="430" y="228" width="112" height="26" rx="6"/><text class="ls" x="486" y="246" text-anchor="middle">COTP + TPKT</text>
+          <rect class="lay" x="430" y="260" width="112" height="26" rx="6"/><text class="ls" x="486" y="278" text-anchor="middle">TCP / IP</text>
+          <rect class="lay" x="224" y="196" width="112" height="90" rx="6"/><text class="ls" x="280" y="226" text-anchor="middle">Menerjemahkan</text><text class="ls" x="280" y="244" text-anchor="middle">nama tag ⇄ alamat</text><text class="ls" x="280" y="262" text-anchor="middle">DB1,REAL6 …</text>
+        </svg>
+        <figcaption>Dua protokol dijembatani oleh satu program: WebSocket/JSON di sisi peramban dan S7 communication di sisi PLC.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="proto" data-p="seq" hidden>
+    <div class="two">
+      <figure>
+        <svg class="seq" viewBox="0 0 560 470" role="img" aria-label="Diagram urutan pesan antara peramban, bridge, dan PLC">
+          <defs><marker id="sa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#14487a"/></marker></defs>
+          <g class="lf"><text x="80" y="22" text-anchor="middle">Peramban</text><text x="280" y="22" text-anchor="middle">Bridge</text><text x="480" y="22" text-anchor="middle">PLC</text></g>
+          <g class="ll"><line x1="80" y1="32" x2="80" y2="460"/><line x1="280" y1="32" x2="280" y2="460"/><line x1="480" y1="32" x2="480" y2="460"/></g>
+          <g class="msg">
+            <line x1="80" y1="62" x2="280" y2="62" marker-end="url(#sa)"/><text x="180" y="55" text-anchor="middle">1  CONNECT ws://…:8080</text>
+            <line x1="280" y1="92" x2="80" y2="92" marker-end="url(#sa)"/><text x="180" y="85" text-anchor="middle">2  plc_status {connected}</text>
+            <line x1="280" y1="132" x2="480" y2="132" marker-end="url(#sa)"/><text x="380" y="125" text-anchor="middle">3  S7 Read (tiap 800 ms)</text>
+            <line x1="480" y1="162" x2="280" y2="162" marker-end="url(#sa)"/><text x="380" y="155" text-anchor="middle">4  nilai tag</text>
+            <line x1="280" y1="192" x2="80" y2="192" marker-end="url(#sa)"/><text x="180" y="185" text-anchor="middle">5  telemetry {data}</text>
+            <line x1="80" y1="250" x2="280" y2="250" marker-end="url(#sa)"/><text x="180" y="243" text-anchor="middle">6  {action:"start"}</text>
+            <line x1="280" y1="280" x2="480" y2="280" marker-end="url(#sa)"/><text x="380" y="273" text-anchor="middle">7  Write HMI_START = 1</text>
+            <line x1="280" y1="340" x2="480" y2="340" marker-end="url(#sa)"/><text x="380" y="333" text-anchor="middle">9  Write HMI_START = 0</text>
+            <line x1="80" y1="400" x2="280" y2="400" marker-end="url(#sa)"/><text x="180" y="393" text-anchor="middle">10  {action:"set_params"}</text>
+            <line x1="280" y1="430" x2="480" y2="430" marker-end="url(#sa)"/><text x="380" y="423" text-anchor="middle">11  Write setpoint ke DB1</text>
+          </g>
+          <rect class="wait" x="240" y="296" width="80" height="30" rx="6"/><text class="wt" x="280" y="316" text-anchor="middle">8  tunggu 300 ms</text>
+        </svg>
+        <figcaption>Urutan: sambung, status, siklus baca, perintah Start (pulsa 300 ms), dan tulis setpoint.</figcaption>
+      </figure>
+      <div class="panel"><h3>Membaca urutannya</h3>
+        <ol>
+          <li><b>1–2:</b> peramban membuka WebSocket ke bridge; bridge langsung mengirim <code>plc_status</code> (dan telemetri terakhir bila ada) agar tampilan tidak kosong.</li>
+          <li><b>3–5:</b> tiap 800 ms bridge membaca seluruh variabel dalam satu permintaan S7, lalu menyiarkan hasilnya sebagai <code>telemetry</code> ke semua klien.</li>
+          <li><b>6–9:</b> Start tidak dikirim sebagai level, melainkan <b>pulsa</b>: bit <code>HMI_START</code> ditulis 1, ditunggu 300 ms, lalu ditulis 0. Pulsa dipakai karena program PLC tidak mereset bit ini sendiri, dan 300 ms lebih panjang daripada beberapa siklus scan sehingga pasti terbaca.</li>
+          <li><b>10–11:</b> <code>set_params</code> menulis suhu, kecepatan, dan waktu langsung ke DB1; hanya nilai bertipe angka yang ditulis.</li>
+        </ol>
+        <p class="note">Bendera <code>isReading</code> dan <code>isWriting</code> mencegah pembacaan dan penulisan saling tumpang tindih pada satu koneksi S7.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto" data-p="s7" hidden>
+    <div class="grid g2">
+      <div class="panel"><h3>S7 communication (ISO-on-TCP)</h3>
+        <p>Bridge dan HMI berkomunikasi dengan PLC memakai protokol <b>S7 communication</b> yang berjalan di atas TCP port <b>102</b> (ISO-on-TCP, RFC 1006). Setiap pesan dibungkus bertingkat:</p>
+        <ul><li><b>TPKT:</b> pembungkus 4 byte yang memberi panjang paket di atas TCP.</li><li><b>COTP:</b> menyambungkan sesi dan memuat alamat sambungan (TSAP) yang menentukan <i>rack</i> dan <i>slot</i> CPU.</li><li><b>S7 PDU:</b> isi perintah, misalnya <i>Read Var</i> dan <i>Write Var</i> untuk membaca/menulis area memori.</li></ul>
+        <p class="note">Pada proyek: rack 0, slot 1 (slot CPU S7-1500), alamat IP 192.168.0.1, timeout koneksi 5000 ms.</p>
+      </div>
+      <div class="panel"><h3>Syarat di sisi PLC</h3>
+        <p>Klien eksternal membaca dan menulis dengan <b>alamat absolut</b>, sehingga dua pengaturan wajib:</p>
+        <ul><li><b>Permit access with PUT/GET communication from remote partner</b> aktif pada properti CPU (Protection &amp; Security).</li><li>Data block <b>DB_Proses (DB1)</b> dengan <b>Optimized block access dimatikan</b>, supaya offset <code>DBD2</code>, <code>DBD6</code>, dan seterusnya tetap.</li></ul>
+        <p class="note"><b>Catatan keamanan:</b> PUT/GET tidak memakai autentikasi per klien, jadi akses ini hanya layak dipakai pada jaringan tertutup seperti topologi proyek (router tanpa akses internet ke PLC).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto" data-p="map" hidden>
+    <div class="panel table-scroll"><h3>Pemetaan variabel bridge ke tag PLC</h3>
+      <p class="note">Bridge membaca 24 variabel. Penulisan alamat memakai notasi pustaka nodes7.</p>
+      <table class="pins"><thead><tr><th>Variabel</th><th>Alamat nodes7</th><th>Alamat PLC</th><th>Tipe</th><th>Arah</th></tr></thead><tbody>
+        <tr><td>HMI_START, HMI_STOP</td><td class="ipc">DB1,X0.0 / X0.1</td><td>DB1.DBX0.0 / 0.1</td><td>Bool</td><td>Tulis (pulsa 300 ms)</td></tr>
+        <tr><td>Suhu_Setpoint</td><td class="ipc">DB1,REAL2</td><td>DB1.DBD2</td><td>Real</td><td>Baca / tulis</td></tr>
+        <tr><td>Suhu_Aktual</td><td class="ipc">DB1,REAL6</td><td>DB1.DBD6</td><td>Real</td><td>Baca</td></tr>
+        <tr><td>Speed_Setpoint</td><td class="ipc">DB1,REAL10</td><td>DB1.DBD10</td><td>Real</td><td>Baca / tulis</td></tr>
+        <tr><td>Waktu_Set_Menit</td><td class="ipc">DB1,DINT14</td><td>DB1.DBD14</td><td>DInt</td><td>Baca / tulis</td></tr>
+        <tr><td>Sisa_waktu_Detik</td><td class="ipc">DB1,DINT18</td><td>DB1.DBD18</td><td>DInt</td><td>Baca</td></tr>
+        <tr><td>Status Heating / Holding / Selesai</td><td class="ipc">DB1,X22.0 / X22.1 / X22.2</td><td>DB1.DBX22.0–22.2</td><td>Bool</td><td>Baca</td></tr>
+        <tr><td>Emg_Btn, Btn_stop, Btn_Start, Sensor_tutup</td><td class="ipc">I0.0 … I0.3</td><td>%I0.0 … %I0.3</td><td>Bool</td><td>Baca</td></tr>
+        <tr><td>Lamp_Hijau / Kuning / Merah, Heater, Enable_Altivar</td><td class="ipc">Q0.0 … Q0.4</td><td>%Q0.0 … %Q0.4</td><td>Bool</td><td>Baca</td></tr>
+        <tr><td>Altivar_Speed</td><td class="ipc">QW2</td><td>%QW2</td><td>Int</td><td>Baca</td></tr>
+        <tr><td>Safety, Fault_active, Sistem_run, Heater_Cmd</td><td class="ipc">M10.0 … M10.3</td><td>%M10.0 … %M10.3</td><td>Bool</td><td>Baca</td></tr></tbody></table>
+      <p style="margin-top:12px">Cara membaca notasi: <code>DB1,REAL6</code> berarti 4 byte bertipe Real mulai byte ke-6 di DB1 (= <code>DB1.DBD6</code>); <code>DB1,X22.0</code> adalah bit 0 pada byte ke-22; <code>I0.0</code>, <code>Q0.3</code>, <code>M10.0</code> adalah bit pada area masukan, keluaran, dan memori; <code>QW2</code> adalah word (Int) keluaran pada byte 2.</p>
+    </div>
+  </div>
+
+  <div class="proto" data-p="bridge" hidden>
+    <div class="grid g2">
+      <div class="panel"><h3>Konfigurasi</h3>
+<pre class="code">const PLC_IP = '192.168.0.1';
+const WS_PORT = 8080;
+const POLL_MS = 800;
+conn.initiateConnection(
+  { port: 102, host: PLC_IP,
+    rack: 0, slot: 1, timeout: 5000 }, cb);</pre>
+        <p>Bila koneksi gagal, bridge menyiarkan <code>plc_status {connected:false}</code> dan mencoba lagi setelah 3 detik. Setelah berhasil, seluruh variabel didaftarkan dengan <code>addItems</code>.</p></div>
+      <div class="panel"><h3>Pembacaan berkala</h3>
+<pre class="code">setInterval(() =&gt; {
+  if (!plcConnected || isReading || isWriting) return;
+  isReading = true;
+  conn.readAllItems((err, values) =&gt; {
+    isReading = false;
+    if (err) { /* putus: siarkan OFFLINE,
+                  dropConnection, sambung ulang */ }
+    broadcast({ type:'telemetry',
+      timestamp: Date.now(), data: values });
+  });
+}, POLL_MS);</pre>
+        <p>Jika pembacaan gagal, status PLC offline disiarkan, koneksi ditutup, dan sambung ulang dijadwalkan otomatis.</p></div>
+      <div class="panel"><h3>Perintah Start/Stop (pulsa)</h3>
+<pre class="code">function pulseDbBit(tag, ms = 300) {
+  isWriting = true;
+  conn.writeItems(tag, true, () =&gt; {
+    setTimeout(() =&gt;
+      conn.writeItems(tag, false, () =&gt;
+        { isWriting = false; }), ms);
+  });
+}</pre>
+        <p>Bit ditulis 1, ditunggu 300 ms, lalu ditulis 0.</p></div>
+      <div class="panel"><h3>Penulisan parameter</h3>
+<pre class="code">// msg.action === 'set_params'
+tags: Suhu_Setpoint, Speed_Setpoint,
+      Waktu_Set_Menit
+// hanya nilai bertipe angka yang ditulis;
+// waktu dibulatkan ke bilangan bulat
+conn.writeItems(tags, vals, cb);</pre>
+        <p>Waktu dibulatkan karena <code>DBD14</code> bertipe DInt; nilai non-angka diabaikan.</p></div>
+    </div>
+  </div>
+
+  <div class="proto" data-p="json" hidden>
+    <div class="grid g2">
+      <div class="panel"><h3>Bridge → peramban</h3>
+<pre class="code">{ "type": "plc_status", "connected": true }
+
+{ "type": "telemetry",
+  "timestamp": 1765960000000,
+  "data": { "Suhu_Aktual": 63.4,
+            "Suhu_Setpoint": 63.0,
+            "Speed_Setpoint": 60,
+            "Waktu_Set_Menit": 30,
+            "Sisa_waktu_Detik": 1620,
+            "Status_Holding": true,
+            "Heater": false,
+            "Altivar_Speed": 16589, "…": "…" } }
+
+{ "type": "error",
+  "message": "PLC belum terhubung." }</pre>
+        <p class="note">Isi <code>data</code> adalah seluruh 24 variabel pada tabel pemetaan. Nilai di atas hanya contoh.</p></div>
+      <div class="panel"><h3>Peramban → bridge</h3>
+<pre class="code">{ "action": "start" }
+
+{ "action": "stop" }
+
+{ "action": "set_params",
+  "suhuSetpoint": 63,
+  "speedSetpoint": 60,
+  "waktuMenit": 30 }</pre>
+        <table class="pins" style="margin-top:10px"><thead><tr><th>Pesan</th><th>Efek di PLC</th></tr></thead><tbody>
+          <tr><td>start</td><td>Pulsa 300 ms pada DB1.DBX0.0 (HMI_START)</td></tr>
+          <tr><td>stop</td><td>Pulsa 300 ms pada DB1.DBX0.1 (HMI_STOP)</td></tr>
+          <tr><td>set_params</td><td>Tulis DBD2, DBD10, DBD14</td></tr></tbody></table>
+        <p class="note" style="margin-top:8px">Bila PLC belum terhubung, perintah ditolak dengan pesan <code>error</code>.</p></div>
+    </div>
+  </div>
+
+  <div class="proto" data-p="web" hidden>
+    <div class="grid g2">
+      <div class="panel"><h3>Alur koneksi dan status</h3>
+        <p>Tombol <b>CONNECT</b> membuka WebSocket ke URL bridge (bawaan <code>ws://localhost:8080</code>). Saat tersambung, mode otomatis pindah ke LIVE.</p>
+        <table class="pins"><thead><tr><th>Lencana</th><th>Arti</th></tr></thead><tbody>
+          <tr><td>SIM MODE</td><td>Simulator lokal aktif, tanpa PLC</td></tr>
+          <tr><td>PLC ONLINE</td><td>WebSocket tersambung dan PLC terhubung ke bridge</td></tr>
+          <tr><td>PLC OFFLINE</td><td>Bridge hidup, tetapi PLC tidak terhubung</td></tr>
+          <tr><td>DISCONNECTED</td><td>Halaman tidak terhubung ke bridge</td></tr></tbody></table></div>
+      <div class="panel"><h3>Penanganan telemetri</h3>
+        <p>Setiap pesan <code>telemetry</code> diuraikan ke satu objek <code>state</code> (suhu, setpoint, status fase, lampu, heater, Altivar_Speed, dan seterusnya). Panel samping, objek 3D, dan layar HMI 3D semuanya membaca objek yang sama, sehingga satu sumber data menggerakkan seluruh tampilan.</p>
+        <ul><li>Selama kolom setpoint diedit, nilai dari PLC tidak menimpa isian.</li><li>Setelah <b>WRITE</b>, nilai dari PLC diabaikan selama <b>700 ms</b> agar data yang baru dikirim tidak tertimpa.</li><li>Kecepatan agitator dihitung dari %QW2 yang benar-benar dikirim ke inverter.</li></ul>
+        <div class="formula">kecepatan (%) = <b>Altivar_Speed</b> / 27648 × 100<br>rpm = kecepatan (%) / 100 × 1500</div></div>
+      <div class="panel"><h3>Mode live dan simulasi</h3>
+        <p>Pada mode <b>LIVE</b> tombol START/STOP mengirim <code>{action}</code> ke bridge. Pada mode <b>LOCAL SIMULATOR</b> halaman menjalankan logika yang meniru program PLC (Safety, histeresis heater 1,5 °C, timer holding, aturan lampu) sehingga bisa diuji tanpa perangkat keras. Emergency stop dan tutup hanya dapat digeser dari layar pada mode simulasi; pada mode LIVE keduanya mengikuti sensor fisik (%I0.0 dan %I0.3).</p></div>
+      <div class="panel"><h3>Rentang input</h3>
+        <p>HMI memeriksa target suhu 30–95 °C dan lama 1–120 menit, sedangkan halaman SCADA menerima 0–120 °C dan 0–180 menit; program PLC sendiri tidak membatasi nilai. Operator sebaiknya memakai rentang kerja pasteurisasi yang sama di kedua antarmuka.</p></div>
+    </div>
+  </div>
+
+  <div class="proto" data-p="fix" hidden>
+    <div class="panel table-scroll"><h3>Gejala, penyebab, dan perbaikan</h3>
+      <table class="pins"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Perbaikan</th></tr></thead><tbody>
+        <tr><td>Konsol bridge: "Gagal terhubung ke PLC"</td><td>PLC tidak terjangkau, IP salah, atau port 102 terblokir</td><td>Ping 192.168.0.1; cek IP komputer di subnet 192.168.0.x; izinkan port 102 di firewall</td></tr>
+        <tr><td>Terhubung tetapi nilai selalu 0/false atau error baca</td><td>DB1 masih "Optimized block access", atau PUT/GET belum diizinkan</td><td>Matikan optimized access pada DB1 dan aktifkan PUT/GET di properti CPU, lalu unduh ulang ke PLC</td></tr>
+        <tr><td>Lencana PLC OFFLINE padahal bridge jalan</td><td>Bridge belum tersambung ke PLC</td><td>Lihat konsol bridge; bridge mencoba ulang tiap 3 detik</td></tr>
+        <tr><td>Lencana DISCONNECTED</td><td>URL WebSocket salah atau bridge belum dijalankan</td><td>Jalankan <code>start.bat</code>; pastikan URL <code>ws://localhost:8080</code></td></tr>
+        <tr><td>Start/Stop tidak berpengaruh</td><td>PLC belum terhubung (ditolak) atau interlock Safety = 0</td><td>Periksa lencana PLC ONLINE, emergency stop, dan tutup; ingat setelah Safety pulih proses harus di-start ulang</td></tr>
+        <tr><td>Model 3D tidak muncul</td><td>Three.js gagal dimuat</td><td>Jalankan lewat server (<code>http://localhost:3000</code>); pastikan <code>node_modules</code> ada atau komputer terhubung internet</td></tr>
+        <tr><td>Setpoint "meloncat" kembali</td><td>Nilai dari PLC menimpa isian</td><td>Tekan WRITE; nilai PLC diabaikan 700 ms setelah penulisan</td></tr></tbody></table>
     </div>
   </div>
 </div></section>

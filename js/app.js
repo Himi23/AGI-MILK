@@ -207,6 +207,14 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ds.classList.contains('open')) closeDS(); });
 
+  /* ---------- topik program SCADA ---------- */
+  const pt = $('#ptabs');
+  if (pt) pt.addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    $$('.tab', pt).forEach(t => t.setAttribute('aria-selected', t === b));
+    $$('.proto').forEach(p => { p.hidden = p.dataset.p !== b.dataset.p; });
+  });
+
   /* ---------- mode presentasi ---------- */
   const pres = $('#present'), cnt = $('#pcount');
   const slides = secs.slice(); let cur = 0;

@@ -217,3 +217,15 @@ button.device:hover{box-shadow:0 8px 24px #0c2a4d24;transform:translateY(-2px);b
 .params dt{font-family:Consolas,'Courier New',monospace;font-weight:800;color:var(--blue);background:#e8eef5;border-radius:6px;padding:2px 8px;align-self:start;white-space:nowrap}
 .params dd{margin:0;line-height:1.5}
 @media(max-width:900px){.steps{grid-template-columns:1fr}}
+
+/* program SCADA */
+.proto[hidden]{display:none}
+pre.code{background:var(--navy);color:#e6eef7;border-radius:10px;padding:14px 16px;font:13px/1.55 Consolas,'Courier New',monospace;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.stack,.seq{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}
+.stack .sb{stroke-width:2}.stack .web{fill:#e8f0fb;stroke:#2b5d9b}.stack .br{fill:#fff3d6;stroke:#9a6700}.stack .plc{fill:#e5f4ea;stroke:#2e7d4f}
+.stack .sh{font:800 16px system-ui,sans-serif;fill:#0c2a4d}.stack .ss{font:12.5px system-ui,sans-serif;fill:#5d6f82}
+.stack .ln path{stroke:#14487a;stroke-width:3;fill:none}.stack .lb{font:700 12px system-ui,sans-serif;fill:#14487a}
+.stack .lay{fill:#fff;stroke:#9fb4c8;stroke-width:1.3}.stack .ls{font:12px system-ui,sans-serif;fill:#0c2a4d}
+.seq .lf text{font:800 15px system-ui,sans-serif;fill:#0c2a4d}.seq .ll line{stroke:#9fb4c8;stroke-width:2;stroke-dasharray:5 5}
+.seq .msg line{stroke:#14487a;stroke-width:2}.seq .msg text{font:12.5px system-ui,sans-serif;fill:#0c2a4d}
+.seq .wait{fill:#fdf1b4;stroke:#c79d0a}.seq .wt{font:700 12px system-ui,sans-serif;fill:#6d5600}
